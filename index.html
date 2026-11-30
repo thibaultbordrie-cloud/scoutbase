@@ -4,6 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ScoutBase — Baseball Telemetry, Heat Maps &amp; Sabermetrics</title>
+  <meta name="description" content="ScoutBase — Baseball Data Lab : spray chart, heat map xBA, exit velocity et rapports de match pour joueurs, coachs et clubs. Essai gratuit, sans engagement.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ScoutBase — Baseball Data Lab">
+  <meta property="og:title" content="ScoutBase — Baseball Telemetry, Heat Maps &amp; Sabermetrics">
+  <meta property="og:description" content="ScoutBase — Baseball Data Lab : spray chart, heat map xBA, exit velocity et rapports de match pour joueurs, coachs et clubs. Essai gratuit, sans engagement.">
+  <meta property="og:url" content="https://thibaultbordrie-cloud.github.io/scoutbase/index.html">
+  <meta property="og:image" content="https://thibaultbordrie-cloud.github.io/scoutbase/og-image.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
@@ -1191,6 +1200,8 @@
         <span class="viz-sub">PAUSE HORS SAISON EN 1 CLIC</span>
       </div>
 
+      <div id="promo-banner" style="display:none;margin:0 0 18px;padding:12px 16px;border:1px solid var(--mint);background:var(--mint-soft);color:var(--mint);font-family:var(--font-mono);font-size:12px;border-radius:10px;">CODE SCOUT20 APPLIQUÉ · −20 % SUR TOUS LES PLANS PAYANTS</div>
+
       <div class="pricing-grid">
         <div class="tier">
           <div>
@@ -1237,13 +1248,36 @@
     </section>
 
     <footer style="border-top:1px solid var(--line);">
-      <span>ScoutBase · Expédition authentifiée SPF · DKIM · DMARC (configurée dans Klaviyo)</span>
+      <span>ScoutBase · Expédition via Klaviyo · Désinscription en 1 clic dans chaque email</span>
       <span>Double Opt-in &amp; RGPD · <a href="confidentialite.html" style="color:var(--cobalt);text-decoration:underline;">Politique de confidentialité</a> · Mobile-First 411 px</span>
+    
+      <span style="display:block;margin-top:8px;font-size:11px;color:var(--muted,#64748B);">ScoutBase Analytics · 8 rue Gaston Marchou, 33300 Bordeaux, France · <a href="mailto:contact@scoutbase-demo.fr" style="color:var(--cobalt,#2563EB);">contact@scoutbase-demo.fr</a> · <a href="confidentialite.html" style="color:var(--cobalt,#2563EB);">Mentions légales &amp; confidentialité</a></span>
     </footer>
   </main>
 
   <script>
     const KLAVIYO_COMPANY_ID = "WxnMta";
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if ((params.get("code") || "").toUpperCase() === "SCOUT20") {
+        try { sessionStorage.setItem("scoutbase_promo", "SCOUT20"); } catch (e) {}
+      }
+      var promo = null;
+      try { promo = sessionStorage.getItem("scoutbase_promo"); } catch (e) {}
+      if (promo === "SCOUT20") {
+        document.querySelectorAll(".tier-price").forEach(function (el) {
+          var txt = (el.firstChild && el.firstChild.textContent) || "";
+          var m = txt.match(/^(\d+)\s*€/);
+          if (m) {
+            var p = Math.round(parseInt(m[1], 10) * 0.8 * 100) / 100;
+            el.firstChild.textContent = p.toFixed(2).replace(".", ",") + " €";
+          }
+        });
+        var b = document.getElementById("promo-banner");
+        if (b) { b.style.display = "block"; }
+      }
+    })();
+
 
     const PLAYERS = {
       ohtani: {
