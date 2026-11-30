@@ -16,7 +16,7 @@ Chemin UI : **Settings → Other → Consent pages** (la page de ta capture).
 | `preferences_updated.tmpl` | Page de succès après mise à jour des préférences (cible de `$updated_profile_url`) |
 | `unsubscribed.tmpl` | Page de succès après désinscription (cible de `$unsubscribed_url`) |
 
-- Les tags `{% unsubscribe %}` et `{% manage_preferences %}` déjà présents dans les 10 templates email pointent automatiquement vers ces pages hébergées.
+- Les tags `{% raw %}{% unsubscribe %}{% endraw %}` et `{% raw %}{% manage_preferences %}{% endraw %}` déjà présents dans les 10 templates email pointent automatiquement vers ces pages hébergées.
 - Domaine dédié recommandé plus tard : CNAME `pages.<ton-domaine>` vers Klaviyo (voir Settings > Other > Consent pages > domain settings).
 - Branding (logo/couleurs) : le « guided branding » Klaviyo met aussi à jour ces pages par défaut et l'email de confirmation double opt-in.
 
@@ -24,4 +24,4 @@ Chemin UI : **Settings → Other → Consent pages** (la page de ta capture).
 - `UJvDFc` — ScoutBase - Inscrits (double opt-in vérifié ON)
 - `Yg4ahp` — Le Lab (newsletter)
 
-> Note : ces pages couvrent le canal **email** (liens `{% unsubscribe %}` / `{% manage_preferences %}`). SMS et WhatsApp utilisent leurs propres consentements (mot-clé d'opt-in + STOP), configurés dans Settings → Message texte / WhatsApp.
+> Note : ces pages couvrent le canal **email** (liens `{% raw %}{% unsubscribe %}{% endraw %}` / `{% raw %}{% manage_preferences %}{% endraw %}`). SMS et WhatsApp utilisent leurs propres consentements (mot-clé d'opt-in + STOP), configurés dans Settings → Message texte / WhatsApp.

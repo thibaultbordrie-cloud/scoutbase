@@ -1,7 +1,7 @@
 # Checklist obligatoire — compte Klaviyo WxnMta (ScoutBase Analytics)
 
 ## 1. Pages de consentement — templates prêts dans `consent-pages/` (à coller dans Settings → Other → Consent pages)
-Voir `consent-pages/README.md`. Les tags `{% unsubscribe %}` / `{% manage_preferences %}` des emails pointent vers ces pages.
+Voir `consent-pages/README.md`. Les tags `{% raw %}{% unsubscribe %}{% endraw %}` / `{% raw %}{% manage_preferences %}{% endraw %}` des emails pointent vers ces pages.
 
 ## 2. Double opt-in — VÉRIFIÉ ON via API
 Liste `UJvDFc` (Inscrits) : `opt_in_process = double_opt_in`. La BDD `W36JuB` (BDD Promo M2) reste en `NEVER_SUBSCRIBED` : **ne jamais la cibler** en campagne.
@@ -52,7 +52,7 @@ Les 4 pages ont été brandées directement dans l'UI (Settings → Other → Co
 - **Page d'abonnement** (`subscribe-pages/ebf2ad684301476e8e8a4e6144034adb`) : « Nouvelle inscription — 常熱 #ScoutBassion », mêmes couleurs, bouton « S'abonner » or.
 - **Confirmation par e-mail / double opt-in** (`double-opt-in-emails/6e22145b031d4ab5b77092e349a82356`) : objet « 常熱 #ScoutBassion — Confirme ton abonnement », titre « Confirme ton abonnement — 常熱 #ScoutBassion », bouton « Oui, je veux m'abonner » or, fond crème/page navy.
 - **Page de désabonnement** (`unsubscribe-pages/c37dbe5ff8c14414bfe3c85e3ef117bb`) : « Se désabonner · 常熱 #ScoutBassion », bouton « Me désabonner » or. (Lien système « Update your preferences » : étiquette encore en anglais, cosmétique.)
-Les tags `{% unsubscribe %}` / `{% manage_preferences %}` des emails pointent vers ces pages.
+Les tags `{% raw %}{% unsubscribe %}{% endraw %}` / `{% raw %}{% manage_preferences %}{% endraw %}` des emails pointent vers ces pages.
 Note : les pages hébergées « custom code » (dossier `consent-pages/*.tmpl`) renvoient 403 sur ce plan — les garder en référence si le plan évolue.
 
 ## 9. Rebrand NPB des communications (30/11/2026)
