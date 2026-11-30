@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le Lab ScoutBase #01 — Tunneling 0–2, Sabermetrics 2026 &amp; Biomécanique NPB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="scoutbase.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><span class="brand-circle">SB</span></span>
+        <span><span class="brand-name">ScoutBase</span><span class="brand-sub">Baseball Data Lab</span></span>
+      </a>
+      <nav class="links">
+        <a href="index.html#telemetry">Télémétrie</a>
+        <a href="index.html#leaderboard">Leaderboard</a>
+        <a href="shop.html">Boutique</a>
+        <a href="index.html#signup">Accès gratuit &rarr;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <div class="kicker">LE LAB SCOUTBASE · ÉDITION #01</div>
+      <h1>Tunneling 0–2, Sabermetrics 2026 &amp; biomécanique NPB</h1>
+      <p class="dek">L'étude complète derrière la newsletter : 420 feuilles de match analysées, les formules ouvertes (wOBA, wRC+, FIP, WAR) et ce que la Pacific League nous apprend sur l'extension au monticule.</p>
+      <div class="meta-row">PUBLIÉ LE 30 NOV. 2026 · DONNÉES : BASEBALL SAVANT · BASEBALL DATA HUB · RETROSHEET</div>
+    </div>
+
+    <section class="block" id="tunneling">
+      <div class="kicker">01 · DATA TERRAIN</div>
+      <h2>Pourquoi le tunnel 4-Seam haute / Splitter fait chuter le contact de 28 points</h2>
+      <p>Sur <strong>420 feuilles de match</strong> de Division 1 et de ligues élites, nous avons isolé les séquences où une rapide haute et un splitter partagent le même couloir visuel jusqu'à <strong>7,2 m du marbre</strong> (le point de décision du frappeur). Résultat : le taux de contact tombe à <strong>41 %</strong>, contre 69 % hors séquence.</p>
+      <figure>
+        <img src="https://cdn.klaviyomail.com/company/WxnMta/images/9bce2486-4261-4b44-990d-ad4c65e17450.png" alt="Profil vertical du tunneling 4-Seam vs Splitter et percentiles Statcast associés">
+        <figcaption>PROFIL VERTICAL · LÂCHER 16,3 M → MARBRE · SÉPARATION FINALE 42 CM</figcaption>
+      </figure>
+      <p>La séparation verticale finale mesurée est de <strong>42 cm</strong> : suffisante pour que le swing engagé sur la rapide passe au-dessus du splitter. Côté frappeurs, ceux qui ajustent leur plan à 2 strikes (mains plus hautes, swing raccourci) gagnent en moyenne <strong>+0,045 d'OBP</strong> sur les séquences suivantes.</p>
+      <div class="callout"><b>À retenir :</b> le tunnel ne fonctionne que si les deux lancers sortent du même point de relâcher (±3 cm). Vérifie ton extension avant de travailler la séquence.</div>
+      <a class="btn" href="index.html#signup?utm_source=lab&utm_medium=web&utm_campaign=lab01_tunneling"><span>Analyser mes matchs gratuitement</span><span>&rarr;</span></a>
+    </section>
+
+    <section class="block" id="sabermetrics">
+      <div class="kicker">02 · BENCHMARK SABERMETRICS 2026</div>
+      <h2>Lire une fiche comme Shohei Ohtani : rapporter chaque ligne à la moyenne de l'ère</h2>
+      <p>Comme sur Baseball Data Hub, chaque statistique ScoutBase est rapportée à la moyenne de la ligue de la saison (+14 % d'AVG, +31 % d'OPS pour Ohtani sur sa carrière). C'est la seule façon honnête de comparer des époques et des divisions différentes.</p>
+      <figure>
+        <img src="https://cdn.klaviyomail.com/company/WxnMta/images/f5ec1c10-78d3-4003-9755-76fd0280be63.png" alt="Fiche carrière Shohei Ohtani et leaders sabermetrics 2026 (wRC+, FIP-, WAR)">
+        <figcaption>FICHE CARRIÈRE OHTANI (2018–2026) · LEADERS 2026 : wRC+ · FIP- · WAR</figcaption>
+      </figure>
+      <table class="data">
+        <thead><tr><th>Rg</th><th>Joueur</th><th>Club · Pos</th><th class="num">HR / ERA</th><th class="num">wRC+ / FIP-</th><th class="num">WAR</th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td><strong>P. Crow-Armstrong</strong></td><td>CHC · CF</td><td class="num">45 HR</td><td class="num">157</td><td class="num">8.7</td></tr>
+          <tr><td>02</td><td><strong>Y. Alvarez</strong></td><td>HOU · DH</td><td class="num">42 HR</td><td class="num">182</td><td class="num">7.5</td></tr>
+          <tr><td>03</td><td><strong>E. De La Cruz</strong></td><td>CIN · SS</td><td class="num">30 HR</td><td class="num">148</td><td class="num">6.7</td></tr>
+          <tr><td>04</td><td><strong>J. Misiorowski</strong></td><td>MIL · RHP</td><td class="num">1.80 ERA</td><td class="num">FIP-52</td><td class="num">6.2</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:12px;">Notre indice maison, le <strong>PIV (Player Impact Value)</strong>, applique la même logique à tes matchs amateurs : production rapportée à la moyenne de ta division, ajustée au temps de jeu réel. Formule ouverte, calculée sur tes imports.</p>
+    </section>
+
+    <section class="block" id="biomecanique">
+      <div class="kicker">03 · DÉCRYPTAGE VIDÉO · PACIFIC LEAGUE (NPB)</div>
+      <h2>Ce que la rotation d'Osaka nous apprend sur l'extension au monticule</h2>
+      <figure>
+        <img src="https://cdn.klaviyomail.com/company/WxnMta/images/4ed0a85a-074c-4164-9586-c81b2d9d8389.png" alt="Vignette du décryptage vidéo : mécanique de relâcher et extension au monticule, Pacific League">
+        <figcaption>DÉCRYPTAGE 06:14 · MÉCANIQUE DE RELÂCHER &amp; EXTENSION · OSAKA (NPB)</figcaption>
+      </figure>
+      <p>Image par image, les lanceurs d'Osaka gagnent <strong>12 cm de poussée vers le marbre</strong> sans augmenter la vitesse de bras. Pour le frappeur, cela équivaut à <strong>+5 km/h de vitesse perçue</strong> — sans surcharger le coude. Trois repères à filmer au bullpen :</p>
+      <ul class="check">
+        <li>Pied avant planté : hanche encore fermée, épaules alignées vers la cible.</li>
+        <li>Relâcher : bras tendu, ballon libéré 15–20 cm devant le pied avant.</li>
+        <li>Fin de geste : poitrine au-dessus du genou avant, pas de chute latérale.</li>
+      </ul>
+      <a class="btn ghost" href="shop.html#audit?utm_source=lab&utm_medium=web&utm_campaign=lab01_video"><span>Faire analyser ma mécanique (Audit 29 €)</span><span>&rarr;</span></a>
+    </section>
+
+    <section class="block" id="coach">
+      <div class="kicker">04 · LABO COACH</div>
+      <h2>Briefing receveur : exploiter le 2e passage du lineup</h2>
+      <p>Les frappeurs n°3 à n°5 chassent <strong>2× plus</strong> au-dessus de la ceinture dès le 4e inning. Génère la fiche dugout « Zones Chaudes Adverses » depuis ton dernier import, et ajuste le placement défensif avant dimanche : receveur un pas plus haut, champ gauche raccourci de 3 m sur les pull hitters fatigués.</p>
+      <a class="btn" href="index.html#signup?utm_source=lab&utm_medium=web&utm_campaign=lab01_coach"><span>Créer mon espace Coach (3 matchs offerts)</span><span>&rarr;</span></a>
+    </section>
+
+    <section class="block" id="lanceur">
+      <div class="kicker">05 · LABO LANCEUR</div>
+      <h2>Séquence bullpen : travailler le tunnel 1–1 → 1–2</h2>
+      <p>Associe un splitter bas sous la zone en 1–1 puis une rapide haute en 1–2 : c'est la paire qui génère le taux de retraits sur prises le plus élevé de notre échantillon. Trois drills de 15 lancers : (1) relâcher identique filmé de profil, (2) cible haute sans regarder le marbre, (3) alternance aléatoire annoncée par le receveur.</p>
+      <a class="btn" href="index.html#signup?utm_source=lab&utm_medium=web&utm_campaign=lab01_lanceur"><span>Suivre mon whiff % (3 matchs offerts)</span><span>&rarr;</span></a>
+    </section>
+
+    <section class="block" id="frappeur" style="border-bottom:0;">
+      <div class="kicker">06 · LABO FRAPPEUR</div>
+      <h2>Approche 2 strikes : raccourcir le swing sur rapide haute</h2>
+      <p>Face à un lanceur qui attaque le haut de la zone, remonter légèrement les mains au départ réduit le retard de <strong>18 ms</strong> et ouvre le champ opposé. Deux drills au tee haute trajectoire : (1) swing compact sans élévation de jambe, (2) contact champ opposé obligatoire sur 10 balles consécutives.</p>
+      <a class="btn" href="index.html#signup?utm_source=lab&utm_medium=web&utm_campaign=lab01_frappeur"><span>Générer ma heat map xBA (3 matchs offerts)</span><span>&rarr;</span></a>
+    </section>
+
+    <footer>
+      <span>ScoutBase · Le Lab #01 · Données : Baseball Savant, Baseball Data Hub, Retrosheet</span>
+      <span><a href="confidentialite.html">Confidentialité</a> · <a href="index.html">Accueil</a></span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ta note ScoutBase — Enquête satisfaction 1 clic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="scoutbase.css">
+  <style>
+    .nps-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:22px 0; }
+    @media (max-width:640px){ .nps-grid { grid-template-columns:1fr; } }
+    .nps-btn { display:block; text-align:center; text-decoration:none; padding:22px 12px; border:1px solid var(--line-strong); background:var(--surface); font-family:var(--font-mono); font-weight:700; font-size:15px; color:var(--ink); }
+    .nps-btn small { display:block; font-family:var(--font-sans); font-weight:500; font-size:12px; color:var(--muted); margin-top:6px; }
+    .nps-btn.low { background:#FEF2F2; border-color:#FCA5A5; color:#991B1B; }
+    .nps-btn.mid { background:var(--surface-2); }
+    .nps-btn.high { background:var(--ink); border-color:var(--ink); color:#fff; }
+    .nps-btn.high small { color:#CBD5E1; }
+    .nps-btn:hover { outline:2px solid var(--cobalt); }
+    #result { display:none; border:1px solid var(--line); border-left:3px solid var(--mint); background:var(--mint-soft); padding:18px 20px; margin:22px 0; }
+    #result h2 { margin-bottom:6px; }
+    #result p { margin:0; }
+    #result .err { border-left-color:var(--hot); background:#FEF2F2; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><span class="brand-circle">SB</span></span>
+        <span><span class="brand-name">ScoutBase</span><span class="brand-sub">Baseball Data Lab</span></span>
+      </a>
+      <nav class="links">
+        <a href="index.html#telemetry">Télémétrie</a>
+        <a href="lab.html">Le Lab</a>
+        <a href="index.html#signup">Accès gratuit &rarr;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <div class="kicker">ENQUÊTE SATISFACTION · J+30 · 1 SECONDE</div>
+      <h1>Recommanderais-tu ScoutBase à un coéquipier ?</h1>
+      <p class="dek">Un clic suffit : ta note est enregistrée sur ton profil ScoutBase (Klaviyo) et adapte la suite de ton parcours — programme Ambassadeur si tu es promoteur, accompagnement analyste sinon.</p>
+    </div>
+
+    <section class="block" style="border-bottom:0;">
+      <div id="chooser">
+        <div class="nps-grid">
+          <a class="nps-btn low" id="btn-low" href="#">0 – 6<small>Déçu · un analyste me recontacte</small></a>
+          <a class="nps-btn mid" id="btn-mid" href="#">7 – 8<small>Bien · quelques axes d'amélioration</small></a>
+          <a class="nps-btn high" id="btn-high" href="#">9 – 10<small>Top · programme Ambassadeur</small></a>
+        </div>
+        <p style="font-size:12.5px;color:var(--muted);">Aucun formulaire, aucune donnée supplémentaire : seule ta note (0–10) est enregistrée, conformément à notre <a href="confidentialite.html" style="color:var(--cobalt);">politique de confidentialité</a>.</p>
+      </div>
+      <div id="result">
+        <h2 id="result-title">Merci !</h2>
+        <p id="result-text"></p>
+      </div>
+      <a class="btn ghost" href="index.html#telemetry"><span>Retourner à ma télémétrie</span><span>&rarr;</span></a>
+    </section>
+
+    <footer>
+      <span>ScoutBase · Enquête NPS · Ta note alimente les segments Promoteurs / Détracteurs</span>
+      <span><a href="confidentialite.html">Confidentialité</a> · <a href="index.html">Accueil</a></span>
+    </footer>
+  </main>
+
+  <script>
+    const COMPANY = "WxnMta";
+    const params = new URLSearchParams(location.search);
+    const email = (params.get("email") || "").trim();
+    const scoreParam = params.get("score");
+
+    function category(score) {
+      if (score >= 9) return "Promoteur";
+      if (score >= 7) return "Passif";
+      return "Détracteur";
+    }
+    function keepEmail(href) {
+      return email ? href + "&email=" + encodeURIComponent(email) : href;
+    }
+    document.getElementById("btn-low").href = keepEmail("nps.html?score=5");
+    document.getElementById("btn-mid").href = keepEmail("nps.html?score=8");
+    document.getElementById("btn-high").href = keepEmail("nps.html?score=10");
+
+    async function submitScore(score) {
+      const chooser = document.getElementById("chooser");
+      const result = document.getElementById("result");
+      chooser.style.display = "none";
+      result.style.display = "block";
+      const cat = category(score);
+      const headers = { "Content-Type": "application/json", "revision": "2026-10-15" };
+      const cid = encodeURIComponent(COMPANY);
+      try {
+        const profileAttrs = { properties: { nps_score: score, nps_category: cat } };
+        if (email) profileAttrs.email = email;
+        const calls = [
+          fetch(`https://a.klaviyo.com/client/events/?company_id=${cid}`, {
+            method: "POST", headers,
+            body: JSON.stringify({ data: { type: "event", attributes: {
+              properties: { score, category: cat, source: "nps_page" },
+              metric: { data: { type: "metric", attributes: { name: "NPS Submitted" } } },
+              profile: { data: { type: "profile", attributes: email ? { email } : { properties: { nps_score: score } } } }
+            } } })
+          })
+        ];
+        if (email) {
+          calls.push(fetch(`https://a.klaviyo.com/client/profiles/?company_id=${cid}`, {
+            method: "POST", headers,
+            body: JSON.stringify({ data: { type: "profile", attributes: profileAttrs } })
+          }));
+        }
+        const responses = await Promise.all(calls);
+        const ok = responses.every(r => r.status >= 200 && r.status < 300);
+        document.getElementById("result-title").textContent = ok ? `Merci ! Note ${score}/10 enregistrée (${cat}).` : `Note ${score}/10 reçue.`;
+        document.getElementById("result-text").textContent = cat === "Promoteur"
+          ? "Tu entres dans le segment Promoteurs : ton lien de parrainage Ambassadeur (1 mois offert par club parrainé) arrive par email."
+          : cat === "Passif"
+            ? "Merci pour ta franchise : on te proposera les améliorations prioritaires dans le prochain Lab."
+            : "Un analyste ScoutBase te recontacte sous 24 h pour comprendre ce qui a bloqué et le corriger.";
+        if (!ok) document.getElementById("result-text").textContent += " (enregistrement partiel : " + responses.map(r => r.status).join("/") + ")";
+      } catch (err) {
+        document.getElementById("result-title").textContent = "Erreur réseau";
+        document.getElementById("result-text").textContent = "Ta note n'a pas pu être envoyée (" + err.message + "). Réessaie depuis l'email NPS.";
+      }
+    }
+
+    if (scoreParam !== null && !isNaN(Number(scoreParam))) {
+      submitScore(Math.max(0, Math.min(10, Number(scoreParam))));
+    }
+  </script>
+</body>
+</html>

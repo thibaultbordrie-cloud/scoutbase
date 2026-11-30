@@ -1,0 +1,1651 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ScoutBase — Baseball Telemetry, Heat Maps &amp; Sabermetrics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --canvas: #FAFAFA;
+      --surface: #FFFFFF;
+      --ink: #0F172A;
+      --ink-soft: #1E293B;
+      --muted: #64748B;
+      --muted-dark: #475569;
+      --line: #E2E8F0;
+      --line-strong: #CBD5E1;
+      --cobalt: #2563EB;
+      --cobalt-soft: #EFF6FF;
+      --mint: #059669;
+      --mint-soft: #ECFDF5;
+      --hot: #DC2626;
+      --font-display: 'Syne', 'Inter', -apple-system, sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; max-width: 100%; }
+
+    /* Top Nav — Baseball Data Hub signature */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--surface);
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .search-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      padding: 6px 12px 6px 14px;
+      width: 240px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .search-pill input {
+      border: 0;
+      outline: 0;
+      background: transparent;
+      width: 100%;
+      font-size: 13px;
+      color: var(--ink);
+      min-height: 22px;
+      padding: 0;
+    }
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      border: 1px solid var(--line);
+      padding: 1px 6px;
+      color: var(--muted);
+      background: var(--canvas);
+    }
+    nav.links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 13.5px;
+      color: var(--muted-dark);
+      font-weight: 500;
+    }
+    nav.links a:hover, nav.links a.active { color: var(--ink); font-weight: 600; }
+    @media (max-width: 860px) {
+      .search-pill, nav.links { display: none; }
+      .topbar-inner { padding: 12px 16px; }
+    }
+
+    /* Container */
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+    }
+
+    /* Hero Editorial */
+    .hero {
+      padding: 54px 0 48px;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 5.8vw, 4.4rem);
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      margin: 0 0 36px;
+      max-width: 840px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 44px;
+      align-items: stretch;
+    }
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      padding-right: 32px;
+    }
+    .piv-note {
+      margin: 4px 0 0;
+      padding: 10px 14px;
+      border-left: 3px solid var(--cobalt);
+      background: var(--cobalt-soft);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--muted-dark);
+    }
+    .piv-note b { color: var(--cobalt); }
+    .steps { margin-top: 24px; border-top: 1px solid var(--line); }
+    .step { display: flex; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .step-n { font-family: var(--font-mono); color: var(--cobalt); font-weight: 700; font-size: 12px; padding-top: 2px; flex-shrink: 0; }
+    .step b { display: block; font-size: 14px; color: var(--ink); }
+    .step span { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    @media (max-width: 900px) {
+      .hero { padding: 34px 0 36px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+      .hero-left { padding-right: 0; }
+      .freshness { margin-top: 22px; padding-top: 0; }
+    }
+    .lead {
+      font-size: 1.12rem;
+      color: var(--muted-dark);
+      line-height: 1.6;
+      margin: 0 0 18px;
+      max-width: 620px;
+    }
+    .body-copy {
+      font-size: 0.96rem;
+      color: var(--ink-soft);
+      line-height: 1.65;
+      margin: 0 0 22px;
+      max-width: 620px;
+    }
+    .dotted {
+      border-bottom: 1px dotted var(--ink);
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .freshness {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: auto;
+      padding-top: 22px;
+    }
+    .pill-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--mint-soft);
+      color: var(--mint);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .pill-live::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10B981;
+    }
+
+    /* Right Hero Column: hairline left border + 2x2 KPI + Signup */
+    .hero-side {
+      border-left: 1px solid var(--line);
+      padding-left: 32px;
+      display: flex;
+      flex-direction: column;
+    }
+    .hero-side .signup-card { margin-top: auto; }
+    @media (max-width: 900px) {
+      .hero-side { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 24px; }
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 10px;
+      margin-bottom: 26px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+    .kpi-val.blue { color: var(--cobalt); }
+
+    /* Signup Form Card — crisp 1px border, square geometry */
+    .signup-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 20px;
+    }
+    .signup-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+      margin-bottom: 4px;
+    }
+    .signup-card h2 {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin: 0 0 14px;
+      letter-spacing: -0.02em;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .field-row { grid-template-columns: 1fr; }
+    }
+    .signup-card label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted-dark);
+      margin: 10px 0 4px;
+    }
+    .signup-card input[type="text"],
+    .signup-card input[type="email"],
+    .signup-card select {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 16px;
+    }
+    .signup-card input:focus,
+    .signup-card select:focus {
+      outline: 2px solid var(--cobalt);
+      border-color: var(--cobalt);
+    }
+    .signup-card label.consent {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      margin-top: 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 400;
+    }
+    .consent input {
+      width: 16px;
+      height: 16px;
+      min-height: 16px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      accent-color: var(--ink);
+    }
+    .consent a { color: var(--cobalt); text-decoration: underline; }
+    .form-note {
+      margin: 12px 0 0;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      min-height: 46px;
+      padding: 12px 18px;
+      background: var(--ink);
+      color: var(--surface);
+      border: 0;
+      border-radius: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #1E293B; }
+    .status-box {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid var(--line-strong);
+      background: var(--canvas);
+      font-size: 12px;
+      color: var(--ink);
+      display: none;
+      overflow-x: auto;
+    }
+    .status-box pre {
+      margin: 6px 0 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--cobalt);
+    }
+
+    /* Sections */
+    .section {
+      padding: 48px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .sec-head {
+      display: flex;
+      justify-content: flex-start;
+      align-items: baseline;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      position: relative;
+    }
+    .sec-head > :last-child { margin-left: auto; }
+    .sec-head > div:nth-child(2) { flex: 1 1 380px; min-width: 0; }
+    .sec-head > div:first-child { position: relative; z-index: 1; }
+    .ghost-num {
+      font-family: var(--font-display);
+      font-size: 54px;
+      font-weight: 800;
+      line-height: 0.85;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--line-strong);
+      pointer-events: none;
+      user-select: none;
+      flex-shrink: 0;
+      min-width: 118px;
+    }
+    @media (max-width: 640px) { .ghost-num { font-size: 38px; min-width: 72px; } }
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+      margin-bottom: 6px;
+    }
+    .sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      line-height: 1.05;
+    }
+    .player-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .player-tab {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--muted-dark);
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 38px;
+    }
+    .player-tab.active {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    /* Player Card (Ohtani / Baseball Data Hub signature + Interactive Heat Map & Spray Chart) */
+    .hub-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 28px;
+    }
+    @media (max-width: 640px) {
+      .hub-panel { padding: 18px 16px; }
+    }
+    .player-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .player-id {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .monogram {
+      width: 56px;
+      height: 56px;
+      background: var(--ink);
+      color: var(--surface);
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .player-name {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 3vw, 1.9rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .player-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* 6-Column Stat Bar */
+    .stat-bar {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      border-bottom: 1px solid var(--line);
+    }
+    @media (max-width: 760px) {
+      .stat-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .stat-cell {
+      padding: 16px 14px;
+      border-right: 1px solid var(--line);
+    }
+    .stat-cell:first-child { padding-left: 0; }
+    .stat-cell:last-child { border-right: 0; padding-right: 0; }
+    @media (max-width: 760px) {
+      .stat-cell { padding: 12px 10px; border-bottom: 1px solid var(--line); }
+      .stat-cell:nth-child(3n) { border-right: 0; padding-right: 0; }
+      .stat-cell:nth-child(3n+1) { padding-left: 0; }
+      .stat-cell:nth-child(n+4) { border-bottom: 0; }
+      .stat-num { font-size: 1.15rem; }
+    }
+    .stat-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .stat-lbl.blue { color: var(--cobalt); }
+    .stat-num {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+    .stat-num.blue { color: var(--cobalt); }
+
+    /* Visual Data Grid: Spray Chart + Interactive Heat Map + Statcast Percentiles */
+    .viz-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      padding-top: 24px;
+      align-items: stretch;
+    }
+    @media (max-width: 960px) {
+      .viz-grid { grid-template-columns: 1fr; gap: 28px; }
+    }
+    .viz-col {
+      padding: 0 22px;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+    }
+    .viz-col:first-child { padding-left: 0; }
+    .viz-col:last-child { padding-right: 0; border-right: 0; }
+    @media (max-width: 960px) {
+      .viz-col { padding-right: 0; border-right: 0; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+      .viz-col:last-child { border-bottom: 0; padding-bottom: 0; }
+    }
+    .viz-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      margin-bottom: 12px;
+    }
+    .viz-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .viz-sub {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    /* Interactive 3x3 Heat Map */
+    .hm-wrap {
+      background: var(--canvas);
+      border: 1px solid var(--line);
+      padding: 12px;
+    }
+    .hm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .hm-cell {
+      border: 1px solid transparent;
+      padding: 14px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .hm-cell:hover, .hm-cell.selected {
+      border-color: var(--ink);
+      transform: scale(1.02);
+    }
+    .hm-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .hm-pos {
+      font-size: 8.5px;
+      letter-spacing: 0.06em;
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+    .hm-scale {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+    }
+    .hm-bar {
+      flex: 1;
+      height: 5px;
+      background: linear-gradient(90deg, #2563EB, #DBEAFE, #F8FAFC, #FCA5A5, #DC2626);
+    }
+    .hm-detail {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted-dark);
+      min-height: 54px;
+    }
+    .hm-detail strong { color: var(--ink); }
+
+    /* Percentiles */
+    .pct-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .pct-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+    .pct-track {
+      height: 7px;
+      background: #F1F5F9;
+      position: relative;
+    }
+    .pct-track::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--line-strong);
+    }
+    .pct-fill { height: 100%; }
+
+    /* Leaderboard Table (Baseball Data Hub style) */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      overflow-x: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    table.data-table th {
+      text-align: left;
+      padding: 12px 16px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line-strong);
+      background: var(--canvas);
+      white-space: nowrap;
+    }
+    table.data-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    table.data-table tr:last-child td { border-bottom: 0; }
+    table.data-table .num { text-align: right; font-family: var(--font-mono); }
+    table.data-table th.num { text-align: right; }
+    table.data-table .piv { color: var(--cobalt); font-weight: 700; }
+    table.data-table tbody tr { transition: background 0.12s ease; }
+    table.data-table tbody tr:hover { background: var(--surface-2); }
+    .scroll-hint { display: none; }
+    @media (max-width: 700px) {
+      .scroll-hint {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--muted);
+        text-align: center;
+        padding: 8px 0 0;
+        letter-spacing: 0.06em;
+      }
+      table.data-table { min-width: 620px; }
+    }
+
+    /* Pricing Grid */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+    @media (max-width: 760px) {
+      .pricing-grid { grid-template-columns: 1fr; }
+    }
+    .tier {
+      padding: 26px 24px;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tier:last-child { border-right: 0; }
+    @media (max-width: 760px) {
+      .tier { border-right: 0; border-bottom: 1px solid var(--line); }
+      .tier:last-child { border-bottom: 0; }
+    }
+    .tier.featured { background: #F8FAFC; }
+    .tier-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+    }
+    .tier h3 {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin: 6px 0 8px;
+    }
+    .tier-price {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+    }
+    .tier-price small { font-size: 0.85rem; color: var(--muted); font-weight: 400; }
+    .tier ul {
+      list-style: none;
+      margin: 0 0 22px;
+      padding: 0;
+      font-size: 13.5px;
+      color: var(--muted-dark);
+    }
+    .tier li {
+      padding: 6px 0;
+      border-top: 1px solid var(--line);
+    }
+    .tier-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      padding: 12px 14px;
+      border: 1px solid var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .tier-btn:hover { background: var(--ink); color: var(--surface); }
+    .tier.featured .tier-btn {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    footer {
+      padding: 28px 0 40px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      footer { flex-direction: column; gap: 6px; }
+    }
+    /* Ticker live signature (Savant-style) */
+    .ticker { border-bottom: 1px solid var(--line); background: var(--surface); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+    .ticker-track { display: flex; width: max-content; animation: tick 46s linear infinite; }
+    .ticker:hover .ticker-track { animation-play-state: paused; }
+    .ticker-item {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 22px;
+      font-family: var(--font-mono); font-size: 11px; color: var(--muted-dark);
+      white-space: nowrap; border-right: 1px solid var(--line);
+    }
+    .ticker-item b { color: var(--ink); }
+    .ticker-item .up { color: var(--mint); font-weight: 700; }
+    .ticker-item .down { color: var(--hot); font-weight: 700; }
+    .ticker-item .tag { color: var(--cobalt); font-weight: 700; letter-spacing: 0.08em; }
+    @keyframes tick { to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
+    @media (max-width: 700px) {
+      .player-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+      .player-tab { white-space: normal; line-height: 1.25; min-height: 44px; font-size: 11px; padding: 6px 8px; display: flex; align-items: center; justify-content: center; text-align: center; }
+      .table-wrap { position: relative; }
+      .table-wrap::after {
+        content: "";
+        position: absolute;
+        top: 0; right: 0; bottom: 0;
+        width: 32px;
+        background: linear-gradient(90deg, transparent, var(--surface));
+        pointer-events: none;
+      }
+    }
+    footer code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark"><span class="brand-circle">SB</span></span>
+        <span>
+          <span class="brand-name" style="display:block;">ScoutBase</span>
+          <span class="brand-sub" style="display:block;">Baseball Data Lab</span>
+        </span>
+      </a>
+
+      <div class="search-pill" role="search">
+        <span aria-hidden="true">&#8981;</span>
+        <input id="quick-search" type="text" placeholder="Filtrer un joueur..." aria-label="Filtrer un joueur">
+        <span class="kbd">/</span>
+      </div>
+
+      <nav class="links" aria-label="Navigation principale">
+        <a href="#telemetry" class="active">Télémétrie</a>
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#tarifs">Tarifs</a>
+        <a href="#signup">Accès gratuit &rarr;</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="ticker" aria-label="Tendances live de la ligue">
+    <div class="ticker-track">
+      <span class="ticker-item"><span class="tag">TRENDING</span> <b>OHTANI</b> xwOBA .428 <span class="up">↑ 18%</span></span>
+      <span class="ticker-item"><b>PCA</b> WAR 8.7 <span class="up">↑ 6%</span></span>
+      <span class="ticker-item"><b>ARRAEZ</b> HR 12 <span class="up">↑ 165%</span></span>
+      <span class="ticker-item"><b>ALVAREZ</b> wRC+ 182 <span class="up">↑ 9%</span></span>
+      <span class="ticker-item"><b>DE LA CRUZ</b> SB 58 <span class="up">↑ 12%</span></span>
+      <span class="ticker-item"><b>MISIOROWSKI</b> ERA 1.80 <span class="down">↓ 0.42</span></span>
+      <span class="ticker-item"><span class="tag">SCOUTBASE</span> 420 matchs indexés · MAJ 30 NOV 2026</span>
+      <span class="ticker-item"><span class="tag">TRENDING</span> <b>OHTANI</b> xwOBA .428 <span class="up">↑ 18%</span></span>
+      <span class="ticker-item"><b>PCA</b> WAR 8.7 <span class="up">↑ 6%</span></span>
+      <span class="ticker-item"><b>ARRAEZ</b> HR 12 <span class="up">↑ 165%</span></span>
+      <span class="ticker-item"><b>ALVAREZ</b> wRC+ 182 <span class="up">↑ 9%</span></span>
+      <span class="ticker-item"><b>DE LA CRUZ</b> SB 58 <span class="up">↑ 12%</span></span>
+      <span class="ticker-item"><b>MISIOROWSKI</b> ERA 1.80 <span class="down">↓ 0.42</span></span>
+      <span class="ticker-item"><span class="tag">SCOUTBASE</span> 420 matchs indexés · MAJ 30 NOV 2026</span>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <!-- HERO EDITORIAL (Baseball Data Hub DNA) -->
+    <section class="hero">
+      <h1 class="hero-title">Baseball<br>Telemetry &amp;<br>Heat Maps</h1>
+
+      <div class="hero-grid">
+        <div class="hero-left">
+          <p class="lead">
+            Une plateforme analytique pensée pour les joueurs et coachs. Clarté cristalline, <span class="dotted">Heat Maps xBA 3×3</span>, <span class="dotted">Spray Charts</span> calibrés et l'indice propriétaire <span class="dotted">Player Impact Value (PIV)</span>.
+          </p>
+          <p class="body-copy">
+            Importe une feuille de match papier en 45 secondes (OCR mobile) ou connecte ton capteur radar. ScoutBase génère automatiquement tes zones chaudes/froides par type de lancer, tes percentiles Statcast et tes fiches dugout — puis personnalise chaque email Klaviyo selon ton poste réel (Frappeur, Lanceur ou Coach).
+          </p>
+          <div class="piv-note">
+            <b>PIV — Player Impact Value.</b> Notre métrique propriétaire : production offensive rapportée à la moyenne de l'ère, ajustée au temps de jeu réel. Formule ouverte, comme le reste de ScoutBase.
+          </div>
+
+          <div class="steps">
+            <div class="step">
+              <span class="step-n">01</span>
+              <div><b>Importe</b><span>Feuille de match en photo (OCR 45 s) ou capteur radar connecté.</span></div>
+            </div>
+            <div class="step">
+              <span class="step-n">02</span>
+              <div><b>Analyse</b><span>Spray chart, heat map xBA 3×3 et percentiles générés par poste.</span></div>
+            </div>
+            <div class="step">
+              <span class="step-n">03</span>
+              <div><b>Partage</b><span>Fiche dugout PDF + email personnalisé selon ton rôle (Klaviyo).</span></div>
+            </div>
+          </div>
+
+          <div class="freshness">
+            <span class="pill-live">DONNÉES EN DIRECT · SAISON 2026</span>
+            <span>Base synchronisée · 30 nov. 2026</span>
+          </div>
+        </div>
+
+        <aside class="hero-side" id="signup">
+          <div class="kpi-grid">
+            <div>
+              <div class="kpi-label">Matchs indexés</div>
+              <div class="kpi-val">420</div>
+            </div>
+            <div>
+              <div class="kpi-label">Import OCR</div>
+              <div class="kpi-val">45s</div>
+            </div>
+            <div>
+              <div class="kpi-label">Zones Heat Map</div>
+              <div class="kpi-val">3×3</div>
+            </div>
+            <div>
+              <div class="kpi-label">Essai gratuit</div>
+              <div class="kpi-val blue">3 matchs</div>
+            </div>
+          </div>
+
+          <div class="signup-card">
+            <div class="signup-kicker">ESSAI GRATUIT · SANS CB</div>
+            <h2>Créer ton accès gratuit</h2>
+
+            <form id="signup-form">
+              <div class="field-row">
+                <div>
+                  <label for="first_name">Prénom</label>
+                  <input id="first_name" name="first_name" type="text" placeholder="Ex. Lucas" required>
+                </div>
+                <div>
+                  <label for="email">Email</label>
+                  <input id="email" name="email" type="email" placeholder="prenom@club.fr" required>
+                </div>
+              </div>
+
+              <label for="role">Ton poste <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0;">(adapte tes rapports)</span></label>
+              <select id="role" name="role" required>
+                <option value="Frappeur">Frappeur</option>
+                <option value="Lanceur">Lanceur</option>
+                <option value="Coach">Coach / Analyste</option>
+              </select>
+
+              <label class="consent">
+                <input id="optin" type="checkbox" required>
+                <span>Je veux mes rapports ScoutBase + <strong>Le Lab</strong>, la newsletter baseball (1 email/mois). Désinscription en 1 clic. <a href="confidentialite.html">Confidentialité</a>.</span>
+              </label>
+
+              <button type="submit" class="btn-primary">
+                <span>Démarrer mes 3 matchs gratuits</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+
+              <p class="form-note">3 infos, pas plus : prénom, email, poste. Division &amp; ligue se précisent au fil de tes matchs — jamais de formulaire à rallonge.</p>
+            </form>
+
+            <div id="status-box" class="status-box" aria-live="polite"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE TELEMETRY: PLAYER BAR + SPRAY CHART + HEAT MAP 3x3 + PERCENTILES -->
+    <section class="section" id="telemetry">
+      <div class="sec-head">
+        <span class="ghost-num" aria-hidden="true">01</span>
+        <div>
+          <div class="kicker">LIVE TELEMETRY · INTERACTIVE EXPLORER</div>
+          <h2 class="sec-title">Fiche Joueur, Spray Chart &amp; Heat Map xBA</h2>
+          <div class="viz-sub" style="margin-top:6px;"> SOURCES : BASEBALL SAVANT · BASEBALL DATA HUB</div>
+        </div>
+        <div class="player-tabs" role="tablist" aria-label="Choisir un joueur">
+          <button type="button" class="player-tab active" data-player="ohtani">Shohei Ohtani #17</button>
+          <button type="button" class="player-tab" data-player="martin">Lucas Martin #24 (D1)</button>
+          <button type="button" class="player-tab" data-player="sato">Kenji Sato #18 (NPB)</button>
+        </div>
+      </div>
+
+      <div class="hub-panel">
+        <div class="player-head">
+          <div class="player-id">
+            <div class="monogram" id="p-mono">SO</div>
+            <div>
+              <div class="player-name" id="p-name">SHOHEI OHTANI</div>
+              <div class="player-meta" id="p-meta">Designated Hitter / RHP · LAD · Career Stats (2018–2026) · Bat L / Throws R</div>
+            </div>
+          </div>
+          <span class="pill-live">ACTIVE PLAYER</span>
+        </div>
+
+        <div class="stat-bar" id="p-stats"></div>
+
+        <div class="viz-grid">
+          <!-- Column 1: Savant Illustrator Dense Spray Chart -->
+          <div class="viz-col">
+            <div class="viz-head">
+              <span class="viz-title">Spray Chart · Base Hits</span>
+              <span class="viz-sub" id="p-maxev">92 CONTACTS · SAVANT</span>
+            </div>
+            <svg id="spray-svg" viewBox="0 -8 280 210" style="width:100%;height:auto;display:block;" aria-label="Spray chart style Baseball Savant Illustrator"></svg>
+            <div style="margin-top:auto;padding-top:10px;font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.04em;">CLÔTURE 347–410 FT · SAISON 2026</div>
+          </div>
+
+          <!-- Column 2: Savant KDE Smooth Heatmap + Batter Silhouette (avec bascule Grille xBA 3x3) -->
+          <div class="viz-col">
+            <div class="viz-head">
+              <span class="viz-title">Heat Map · Strike Zone</span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" id="mode-kde" class="player-tab active" style="padding:3px 8px;min-height:24px;font-size:10px;">KDE Savant</button>
+                <button type="button" id="mode-grid" class="player-tab" style="padding:3px 8px;min-height:24px;font-size:10px;">Grille 3×3</button>
+              </div>
+            </div>
+            <div id="kde-view" class="hm-wrap" style="background:#FFFFFF;">
+              <svg id="kde-svg" viewBox="0 0 260 202" style="width:100%;height:auto;display:block;" aria-label="Heatmap KDE lissée avec silhouette de batteur"></svg>
+              <div class="hm-detail" id="kde-caption" style="margin-top:8px;">
+                <strong>Vue receveur · Densité KDE</strong> — Couloir intérieur dominant, pic cramoisi en zone basse-intérieure.
+              </div>
+            </div>
+            <div id="grid-view" class="hm-wrap" style="display:none;">
+              <div class="hm-grid" id="hm-grid"></div>
+              <div class="hm-scale">
+                <span style="color:#2563EB;">COLD .100</span>
+                <div class="hm-bar"></div>
+                <span style="color:#DC2626;">HOT .500+</span>
+              </div>
+              <div class="hm-detail" id="hm-detail">
+                Clique sur une cellule de la strike zone pour afficher le diagnostic d'attaque.
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 3: Statcast Percentiles -->
+          <div class="viz-col">
+            <div class="viz-head">
+              <span class="viz-title">Percentiles Statcast</span>
+              <span class="viz-sub">1–99 · LIGUE</span>
+            </div>
+            <div class="pct-list" id="pct-list"></div>
+            <p style="font-size:12px;color:var(--muted);margin:16px 0 0;line-height:1.5;">
+              La ligne verticale centrale marque la médiane (50e percentile). Les barres rouges indiquent un niveau élite (&ge; 80e).
+            </p>
+            <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:11px;">
+              <span style="color:#3B8296;font-weight:700;letter-spacing:0.06em;">TRENDING PLAYER</span>
+              <span style="font-weight:700;"><span style="color:#3B8296;">scoutbase</span><span style="color:#CBD5E1;"> | </span><span style="color:#E65127;">illustrator</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEADERBOARD SABERMETRICS 2026 -->
+    <section class="section" id="leaderboard">
+      <div class="sec-head">
+        <span class="ghost-num" aria-hidden="true">02</span>
+        <div>
+          <div class="kicker">BENCHMARK SABERMETRICS · 2026</div>
+          <h2 class="sec-title">Leaders Impact &amp; WAR</h2>
+        </div>
+        <span class="viz-sub">FORMULES OUVERTES · wRC+ · FIP- · WAR · PIV</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="lb-table">
+          <thead>
+            <tr>
+              <th>RG</th>
+              <th>JOUEUR</th>
+              <th>CLUB · POS</th>
+              <th class="num">HR / ERA</th>
+              <th class="num">wRC+ / FIP-</th>
+              <th class="num">WAR</th>
+              <th class="num" style="color:var(--cobalt);">PIV</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-family:var(--font-mono);color:var(--muted);">01</td>
+              <td><strong>Shohei Ohtani</strong></td>
+              <td style="font-family:var(--font-mono);color:var(--muted);">LAD · DH/RHP</td>
+              <td class="num">310 HR</td>
+              <td class="num">178</td>
+              <td class="num">9.2</td>
+              <td class="num piv">27,204</td>
+            </tr>
+            <tr>
+              <td style="font-family:var(--font-mono);color:var(--muted);">02</td>
+              <td><strong>Pete Crow-Armstrong</strong></td>
+              <td style="font-family:var(--font-mono);color:var(--muted);">CHC · CF</td>
+              <td class="num">45 HR</td>
+              <td class="num">157</td>
+              <td class="num">8.7</td>
+              <td class="num piv">7,940</td>
+            </tr>
+            <tr>
+              <td style="font-family:var(--font-mono);color:var(--muted);">03</td>
+              <td><strong>Yordan Alvarez</strong></td>
+              <td style="font-family:var(--font-mono);color:var(--muted);">HOU · DH</td>
+              <td class="num">42 HR</td>
+              <td class="num">182</td>
+              <td class="num">7.5</td>
+              <td class="num piv">7,610</td>
+            </tr>
+            <tr>
+              <td style="font-family:var(--font-mono);color:var(--muted);">04</td>
+              <td><strong>Elly De La Cruz</strong></td>
+              <td style="font-family:var(--font-mono);color:var(--muted);">CIN · SS</td>
+              <td class="num">30 HR</td>
+              <td class="num">148</td>
+              <td class="num">6.7</td>
+              <td class="num piv">6,880</td>
+            </tr>
+            <tr>
+              <td style="font-family:var(--font-mono);color:var(--muted);">05</td>
+              <td><strong>Jacob Misiorowski</strong></td>
+              <td style="font-family:var(--font-mono);color:var(--muted);">MIL · RHP</td>
+              <td class="num">1.80 ERA</td>
+              <td class="num">FIP-52</td>
+              <td class="num">6.2</td>
+              <td class="num piv">6,420</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="scroll-hint">← FAITES GLISSER LE TABLEAU →</div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="section" id="tarifs" style="border-bottom:0;">
+      <div class="sec-head">
+        <span class="ghost-num" aria-hidden="true">03</span>
+        <div>
+          <div class="kicker">OFFRES SAAS · SANS ENGAGEMENT</div>
+          <h2 class="sec-title">Tarification transparente</h2>
+        </div>
+        <span class="viz-sub">PAUSE HORS SAISON EN 1 CLIC</span>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="tier">
+          <div>
+            <div class="tier-kicker">01 · DÉCOUVERTE</div>
+            <h3>Free</h3>
+            <div class="tier-price">0 €<small>/à vie</small></div>
+            <ul>
+              <li>3 matchs analysés offerts</li>
+              <li>Spray chart &amp; Heat Map xBA</li>
+              <li>Onboarding adapté à ton poste</li>
+            </ul>
+          </div>
+          <a href="#signup" class="tier-btn"><span>Commencer</span><span>&rarr;</span></a>
+        </div>
+
+        <div class="tier featured">
+          <div>
+            <div class="tier-kicker">02 · RECOMMANDÉ JOUEUR</div>
+            <h3>Solo Pro</h3>
+            <div class="tier-price">14 €<small>/mois</small></div>
+            <ul>
+              <li>Matchs &amp; imports photo OCR illimités</li>
+              <li>Heat Maps 3×3 par type de lancer</li>
+              <li>Percentiles Statcast &amp; clips vidéo</li>
+            </ul>
+          </div>
+          <a href="#signup" class="tier-btn"><span>Choisir Solo Pro</span><span>&rarr;</span></a>
+        </div>
+
+        <div class="tier">
+          <div>
+            <div class="tier-kicker">03 · STAFF &amp; ROSTER</div>
+            <h3>Club / Coach</h3>
+            <div class="tier-price">49 €<small>/mois</small></div>
+            <ul>
+              <li>Jusqu'à 25 joueurs actifs</li>
+              <li>Scouting adverse &amp; charge bullpen</li>
+              <li>Export fiches PDF dugout</li>
+            </ul>
+          </div>
+          <a href="#signup" class="tier-btn"><span>Équiper mon club</span><span>&rarr;</span></a>
+        </div>
+      </div>
+    </section>
+
+    <footer style="border-top:1px solid var(--line);">
+      <span>ScoutBase · Expédition authentifiée <code>mail.scoutbase.app</code> (SPF · DKIM · DMARC)</span>
+      <span>Double Opt-in &amp; RGPD · <a href="confidentialite.html" style="color:var(--cobalt);text-decoration:underline;">Politique de confidentialité</a> · Mobile-First 411 px</span>
+    </footer>
+  </main>
+
+  <script>
+    const KLAVIYO_COMPANY_ID = "WxnMta";
+
+    const PLAYERS = {
+      ohtani: {
+        mono: "SO",
+        name: "SHOHEI OHTANI #17",
+        meta: "Designated Hitter / RHP · LAD · Career Stats (2018–2026) · Bat L / Throws R",
+        maxEv: "MAX 191 KM/H",
+        stats: [
+          { lbl: "AVG", val: ".281" },
+          { lbl: "HR", val: "310" },
+          { lbl: "RBI", val: "750" },
+          { lbl: "OPS", val: ".948" },
+          { lbl: "ERA", val: "2.83" },
+          { lbl: "PIV", val: "27,204", blue: true }
+        ],
+        hits: [
+          [72, 26, "hr", "HR · 191 KM/H"],
+          [116, 22, "hr", ""],
+          [178, 34, "hr", ""],
+          [148, 56, "ld", ""],
+          [96, 62, "ld", ""],
+          [194, 68, "ld", ""],
+          [166, 92, "out", ""],
+          [106, 108, "out", ""],
+          [142, 118, "out", ""]
+        ],
+        hm: [
+          { pos: "HIGH-IN", val: ".242", bg: "#EFF6FF", fg: "#1D4ED8", note: "Zone haute intérieure : bonne discipline, 29 % de balles prises." },
+          { pos: "HIGH-MID", val: ".388", bg: "#FECACA", fg: "#991B1B", note: "Rapides hautes punies : 178 km/h d'Exit Velo moyenne." },
+          { pos: "HIGH-OUT", val: ".228", bg: "#DBEAFE", fg: "#1E40AF", note: "Haute extérieure : laisse passer en compte 0–0 / 1–0." },
+          { pos: "MID-IN", val: ".476", bg: "#F87171", fg: "#FFFFFF", note: "Zone de puissance pull : 42 % de barrels sur balle rapide." },
+          { pos: "HEART", val: ".548", bg: "#DC2626", fg: "#FFFFFF", note: "Cœur de zone : production élite (.548 xBA, 1.320 SLG)." },
+          { pos: "MID-OUT", val: ".344", bg: "#FEE2E2", fg: "#991B1B", note: "Champ opposé efficace en compte 2 strikes." },
+          { pos: "LOW-IN", val: ".312", bg: "#FEE2E2", fg: "#991B1B", note: "Excellente couverture basse intérieure grâce à l'angle d'attaque." },
+          { pos: "LOW-MID", val: ".265", bg: "#F8FAFC", fg: "#475569", note: "Zone neutre : privilégie la sélectivité sur splitter." },
+          { pos: "LOW-OUT", val: ".154", bg: "#2563EB", fg: "#FFFFFF", note: "Zone froide : sliders bas extérieurs à éviter en 0–2." }
+        ],
+        pct: [
+          { lbl: "Avg Exit Velocity", val: 99, color: "#DC2626" },
+          { lbl: "Barrel %", val: 98, color: "#DC2626" },
+          { lbl: "Hard-Hit %", val: 96, color: "#EF4444" },
+          { lbl: "xwOBA", val: 97, color: "#DC2626" }
+        ]
+      },
+      martin: {
+        mono: "LM",
+        name: "LUCAS MARTIN #24",
+        meta: "Champ Gauche / 3B · Bordeaux D1 · Série #01 · Bat D / Lance D",
+        maxEv: "MAX 151 KM/H",
+        stats: [
+          { lbl: "AVG", val: ".348" },
+          { lbl: "OBP", val: ".412" },
+          { lbl: "OPS", val: ".988" },
+          { lbl: "HARD-HIT", val: "46.2%" },
+          { lbl: "xWOBA", val: ".404" },
+          { lbl: "PIV", val: "1,482", blue: true }
+        ],
+        hits: [
+          [66, 36, "hr", "HR · 151 KM/H"],
+          [100, 54, "hr", ""],
+          [84, 68, "hr", ""],
+          [148, 58, "ld", ""],
+          [194, 64, "ld", ""],
+          [114, 84, "ld", ""],
+          [168, 94, "out", ""],
+          [144, 116, "out", ""],
+          [102, 118, "out", ""]
+        ],
+        hm: [
+          { pos: "HIGH-IN", val: ".194", bg: "#DBEAFE", fg: "#1E40AF", note: "Retard de 18 ms sur rapide haute intérieure : drill tee haut recommandé." },
+          { pos: "HIGH-MID", val: ".362", bg: "#FECACA", fg: "#991B1B", note: "Solide couverture haute centrale, line drives fréquents." },
+          { pos: "HIGH-OUT", val: ".210", bg: "#EFF6FF", fg: "#1D4ED8", note: "Zone froide : à laisser passer avant 2 strikes." },
+          { pos: "MID-IN", val: ".448", bg: "#F87171", fg: "#FFFFFF", note: "Zone forte pull : 3 barrels sur les 3 derniers matchs." },
+          { pos: "HEART", val: ".512", bg: "#DC2626", fg: "#FFFFFF", note: "Meilleure zone (.512 xBA) — attaque dès le 1er lancer." },
+          { pos: "MID-OUT", val: ".295", bg: "#FEE2E2", fg: "#991B1B", note: "Bons contacts champ opposé (droite)." },
+          { pos: "LOW-IN", val: ".248", bg: "#F8FAFC", fg: "#475569", note: "Zone neutre : balles roulées en avant-champ." },
+          { pos: "LOW-MID", val: ".168", bg: "#BFDBFE", fg: "#1E3A8A", note: "Taux de contact faible sur balles plongeantes." },
+          { pos: "LOW-OUT", val: ".118", bg: "#2563EB", fg: "#FFFFFF", note: "Piège n°1 en compte 0–2 : slider bas extérieur." }
+        ],
+        pct: [
+          { lbl: "Avg Exit Velocity", val: 91, color: "#DC2626" },
+          { lbl: "Contact Zone %", val: 83, color: "#EF4444" },
+          { lbl: "Hard-Hit %", val: 76, color: "#F87171" },
+          { lbl: "Chase Rate (Discipline)", val: 62, color: "#94A3B8" }
+        ]
+      },
+      sato: {
+        mono: "KS",
+        name: "KENJI SATO #18",
+        meta: "Starting Pitcher (RHP) · Pacific League Profile · Tunneling 4-Seam / Splitter",
+        maxEv: "4-SEAM 153 KM/H",
+        stats: [
+          { lbl: "ERA", val: "2.14" },
+          { lbl: "FIP", val: "2.38" },
+          { lbl: "K/9", val: "10.8" },
+          { lbl: "WHIFF 0–2", val: "44.1%" },
+          { lbl: "EXT.", val: "2.12 m" },
+          { lbl: "PIV", val: "6,840", blue: true }
+        ],
+        hits: [
+          [110, 62, "hr", "2B · 148 KM/H"],
+          [156, 70, "ld", ""],
+          [184, 78, "ld", ""],
+          [88, 86, "ld", ""],
+          [130, 98, "out", ""],
+          [158, 106, "out", ""],
+          [104, 114, "out", ""],
+          [144, 122, "out", ""],
+          [118, 124, "out", ""]
+        ],
+        hm: [
+          { pos: "HIGH-IN", val: ".142", bg: "#2563EB", fg: "#FFFFFF", note: "4-Seam haute intérieure : 38 % de whiff en compte 0–2." },
+          { pos: "HIGH-MID", val: ".186", bg: "#BFDBFE", fg: "#1E3A8A", note: "Effet de portance (carry) efficace sur les frappeurs droitiers." },
+          { pos: "HIGH-OUT", val: ".174", bg: "#BFDBFE", fg: "#1E3A8A", note: "Très peu de contacts solides concédés." },
+          { pos: "MID-IN", val: ".288", bg: "#FEE2E2", fg: "#991B1B", note: "Zone à éviter sur rapide centrale." },
+          { pos: "HEART", val: ".332", bg: "#FECACA", fg: "#991B1B", note: "Seule zone dangereuse si le splitter reste haut." },
+          { pos: "MID-OUT", val: ".212", bg: "#DBEAFE", fg: "#1E40AF", note: "Cutter extérieur bien placé : contacts mous." },
+          { pos: "LOW-IN", val: ".164", bg: "#BFDBFE", fg: "#1E3A8A", note: "Tunnel splitter : génère 61 % de groundballs." },
+          { pos: "LOW-MID", val: ".138", bg: "#2563EB", fg: "#FFFFFF", note: "Zone de finition splitter : xBA concédé élite (.138)." },
+          { pos: "LOW-OUT", val: ".112", bg: "#2563EB", fg: "#FFFFFF", note: "Zone de retrait n°1 : 49 % de Chase Rate." }
+        ],
+        pct: [
+          { lbl: "Whiff % (0–2)", val: 94, color: "#DC2626" },
+          { lbl: "xBA contre Splitter", val: 91, color: "#DC2626" },
+          { lbl: "Release Extension", val: 89, color: "#EF4444" },
+          { lbl: "Chase Rate (O-Swing)", val: 84, color: "#F87171" }
+        ]
+      }
+    };
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function buildSavantSpray(seed, hrCount, biasDeg) {
+      const rand = mulberry32(seed);
+      const cx = 140, cy = 178;
+      const polar = (deg, d) => [cx + d * Math.sin(deg * Math.PI / 180), cy - d * Math.cos(deg * Math.PI / 180)];
+      const dots = [];
+      for (let i = 0; i < 46; i++) {
+        const ang = Math.max(-42, Math.min(42, biasDeg + (rand() + rand() - 1) * 40));
+        const dist = 34 + rand() * 82;
+        dots.push([...polar(ang, dist), "#F26522"]);
+      }
+      for (let i = 0; i < 16; i++) {
+        const ang = -38 + rand() * 76;
+        const dist = 96 + rand() * 26;
+        dots.push([...polar(ang, dist), "#785EF0"]);
+      }
+      [[-24, 124], [32, 120], [24, 116]].forEach(([a, d]) => dots.push([...polar(a, d), "#FFB000"]));
+      for (let i = 0; i < hrCount; i++) {
+        const ang = -34 + rand() * 58;
+        const fenceR = 166 - Math.abs(ang) * 0.35;
+        const dist = fenceR + 5 + rand() * 11;
+        dots.push([...polar(ang, dist), "#DC267F"]);
+      }
+      const circles = dots.map(([x, y, c]) =>
+        `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${c}" stroke="#1E293B" stroke-width="0.55"/>`
+      ).join("");
+      return `
+        <path d="M 140 184 L 28 74 Q 80 24 140 18 Q 200 24 252 74 Z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+        <path d="M 140 180 L 38 80 Q 84 34 140 28 Q 196 34 242 80 Z" fill="#B8DDDD"/>
+        <path d="M 88 128 A 72 72 0 0 1 192 128" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
+        <polygon points="140,178 106,144 140,110 174,144" fill="#B8DDDD" stroke="#FFFFFF" stroke-width="1.8"/>
+        <circle cx="140" cy="144" r="5" fill="#FFFFFF"/>
+        <rect x="137.5" y="143.5" width="5" height="1.2" fill="#94A3B8"/>
+        <circle cx="140" cy="178" r="6" fill="#FFFFFF"/>
+        <line x1="140" y1="178" x2="28" y2="74" stroke="#FFFFFF" stroke-width="1.4"/>
+        <line x1="140" y1="178" x2="252" y2="74" stroke="#FFFFFF" stroke-width="1.4"/>
+        <text x="12" y="84" fill="#94A3B8" font-family="Inter, sans-serif" font-size="8" font-weight="600">347</text>
+        <text x="58" y="42" fill="#94A3B8" font-family="Inter, sans-serif" font-size="8" font-weight="600">379</text>
+        <text x="132" y="29" fill="#94A3B8" font-family="Inter, sans-serif" font-size="8" font-weight="600">410</text>
+        <text x="202" y="42" fill="#94A3B8" font-family="Inter, sans-serif" font-size="8" font-weight="600">376</text>
+        <text x="252" y="84" fill="#94A3B8" font-family="Inter, sans-serif" font-size="8" font-weight="600">344</text>
+        <g font-family="Inter, sans-serif" font-size="7" font-weight="700" fill="#334155">
+          <circle cx="228" cy="2" r="2.5" fill="#F26522" stroke="#1E293B" stroke-width="0.5"/><text x="234" y="4.5">SINGLE</text>
+          <circle cx="228" cy="12" r="2.5" fill="#785EF0" stroke="#1E293B" stroke-width="0.5"/><text x="234" y="14.5">DOUBLE</text>
+          <circle cx="228" cy="22" r="2.5" fill="#FFB000" stroke="#1E293B" stroke-width="0.5"/><text x="234" y="24.5">TRIPLE</text>
+          <circle cx="228" cy="32" r="2.5" fill="#DC267F" stroke="#1E293B" stroke-width="0.5"/><text x="234" y="34.5">HOME RUN</text>
+        </g>
+        ${circles}
+      `;
+    }
+
+    function buildSavantKDE(handed, kdeCx, cy1, cy2) {
+      const zoneX = handed === "L" ? 58 : 126;
+      const batterTx = handed === "L" ? "translate(166, -2)" : "translate(104, -2) scale(-1, 1)";
+      return `
+        <defs>
+          <filter id="siteKdeBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>
+          <linearGradient id="siteKdeGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#7B96D4"/>
+            <stop offset="30%" stop-color="#DCE3F2"/>
+            <stop offset="55%" stop-color="#F2B8B8"/>
+            <stop offset="80%" stop-color="#E05252"/>
+            <stop offset="100%" stop-color="#C91818"/>
+          </linearGradient>
+        </defs>
+        <g transform="${batterTx}" fill="#E6E9EE" stroke="#CBD5E1" stroke-width="1.2" stroke-linejoin="round">
+          <line x1="22" y1="54" x2="54" y2="10" stroke="#CBD5E1" stroke-width="4.2" stroke-linecap="round"/>
+          <circle cx="24" cy="32" r="10"/>
+          <path d="M 14 31 L 10 33 L 15 35 Z" fill="#CBD5E1" stroke="none"/>
+          <path d="M 16 44 Q 28 42 37 48 L 43 92 L 38 144 L 44 172 L 31 172 L 26 124 L 19 172 L 7 172 L 13 116 L 12 72 L 4 64 L 12 48 Z"/>
+        </g>
+        <g filter="url(#siteKdeBlur)">
+          <path d="M ${kdeCx-24} ${cy2} C ${kdeCx-24} ${cy2-24}, ${kdeCx+24} ${cy2-24}, ${kdeCx+22} ${cy2+4} C ${kdeCx+26} ${cy1-12}, ${kdeCx+30} ${cy1+26}, ${kdeCx} ${cy1+30} C ${kdeCx-30} ${cy1+28}, ${kdeCx-28} ${cy1-10}, ${kdeCx-24} ${cy2} Z" fill="#7B96D4" opacity="0.88"/>
+          <path d="M ${kdeCx-19} ${cy2+1} C ${kdeCx-19} ${cy2-18}, ${kdeCx+18} ${cy2-18}, ${kdeCx+17} ${cy2+5} C ${kdeCx+20} ${cy1-10}, ${kdeCx+24} ${cy1+20}, ${kdeCx} ${cy1+24} C ${kdeCx-24} ${cy1+22}, ${kdeCx-22} ${cy1-8}, ${kdeCx-19} ${cy2+1} Z" fill="#DCE3F2"/>
+          <path d="M ${kdeCx-14} ${cy2+2} C ${kdeCx-14} ${cy2-12}, ${kdeCx+13} ${cy2-12}, ${kdeCx+13} ${cy2+6} C ${kdeCx+16} ${cy1-8}, ${kdeCx+19} ${cy1+15}, ${kdeCx} ${cy1+18} C ${kdeCx-19} ${cy1+16}, ${kdeCx-17} ${cy1-6}, ${kdeCx-14} ${cy2+2} Z" fill="#F2B8B8"/>
+          <ellipse cx="${kdeCx}" cy="${cy1+2}" rx="13" ry="14" fill="#E05252"/>
+          <ellipse cx="${kdeCx-1}" cy="${cy2+2}" rx="8" ry="9" fill="#E05252"/>
+          <ellipse cx="${kdeCx}" cy="${cy1+3}" rx="7.5" ry="8.5" fill="#C91818"/>
+          <ellipse cx="${kdeCx-1}" cy="${cy2+2}" rx="3.5" ry="4" fill="#C91818"/>
+        </g>
+        <rect x="${zoneX}" y="54" width="76" height="90" fill="none" stroke="#1E293B" stroke-width="2"/>
+        <line x1="${zoneX+25.3}" y1="54" x2="${zoneX+25.3}" y2="144" stroke="#1E293B" stroke-width="0.6" stroke-dasharray="2 2" opacity="0.35"/>
+        <line x1="${zoneX+50.6}" y1="54" x2="${zoneX+50.6}" y2="144" stroke="#1E293B" stroke-width="0.6" stroke-dasharray="2 2" opacity="0.35"/>
+        <line x1="${zoneX}" y1="84" x2="${zoneX+76}" y2="84" stroke="#1E293B" stroke-width="0.6" stroke-dasharray="2 2" opacity="0.35"/>
+        <line x1="${zoneX}" y1="114" x2="${zoneX+76}" y2="114" stroke="#1E293B" stroke-width="0.6" stroke-dasharray="2 2" opacity="0.35"/>
+        <polygon points="${zoneX},164 ${zoneX+76},164 ${zoneX+76},171 ${zoneX+38},180 ${zoneX},171" fill="#E8EBF0" stroke="#CBD5E1" stroke-width="1.2"/>
+        <g transform="translate(${zoneX-12}, 191)">
+          <text x="0" y="5" fill="#64748B" font-family="Space Mono, monospace" font-size="7" font-weight="700">LOW</text>
+          <rect x="22" y="-1" width="60" height="5" fill="url(#siteKdeGrad)"/>
+          <text x="86" y="5" fill="#C91818" font-family="Space Mono, monospace" font-size="7" font-weight="700">PEAK</text>
+        </g>
+      `;
+    }
+
+    const SAVANT_CONF = {
+      ohtani: { seed: 17, hr: 24, bias: 6, handed: "L", kde: [122, 108, 72], cap: "<strong>Vue receveur · Gaucher (Bat L)</strong> — Couloir intérieur dominant, pic cramoisi en zone basse-intérieure." },
+      martin: { seed: 24, hr: 11, bias: -8, handed: "R", kde: [152, 104, 74], cap: "<strong>Vue receveur · Droitier (Bat D)</strong> — Cœur et mi-intérieur : 3 barrels sur les 3 derniers matchs." },
+      sato:   { seed: 18, hr: 6,  bias: 2,  handed: "R", kde: [184, 122, 62], cap: "<strong>Vue receveur · Finition 0–2</strong> — Deux foyers : 4-Seam haute &amp; Splitter bas-extérieur." }
+    };
+
+    function renderPlayer(key) {
+      const p = PLAYERS[key];
+      const sc = SAVANT_CONF[key];
+      document.getElementById("p-mono").textContent = p.mono;
+      document.getElementById("p-name").textContent = p.name;
+      document.getElementById("p-meta").textContent = p.meta;
+      document.getElementById("p-maxev").textContent = p.maxEv;
+
+      // 6-col Stat bar
+      const statsEl = document.getElementById("p-stats");
+      statsEl.innerHTML = p.stats.map(s => `
+        <div class="stat-cell">
+          <div class="stat-lbl ${s.blue ? 'blue' : ''}">${s.lbl}</div>
+          <div class="stat-num ${s.blue ? 'blue' : ''}">${s.val}</div>
+        </div>
+      `).join("");
+
+      // Savant Illustrator Spray Chart & Smooth KDE Heatmap
+      document.getElementById("spray-svg").innerHTML = buildSavantSpray(sc.seed, sc.hr, sc.bias);
+      document.getElementById("kde-svg").innerHTML = buildSavantKDE(sc.handed, sc.kde[0], sc.kde[1], sc.kde[2]);
+      document.getElementById("kde-caption").innerHTML = sc.cap;
+
+      // Heat Map 3x3 interactive
+      const hmGrid = document.getElementById("hm-grid");
+      hmGrid.innerHTML = p.hm.map((cell, i) => `
+        <button type="button" class="hm-cell ${i === 4 ? 'selected' : ''}" data-idx="${i}"
+          style="background:${cell.bg};color:${cell.fg};border-color:#E2E8F0;">
+          <div class="hm-val">${cell.val}</div>
+          <div class="hm-pos">${cell.pos}</div>
+        </button>
+      `).join("");
+      const showZone = (idx) => {
+        const c = p.hm[idx];
+        document.getElementById("hm-detail").innerHTML = `<strong>${c.pos} · ${c.val} xBA</strong> — ${c.note}`;
+        hmGrid.querySelectorAll(".hm-cell").forEach((el, k) => el.classList.toggle("selected", k === idx));
+      };
+      hmGrid.querySelectorAll(".hm-cell").forEach(btn => {
+        btn.addEventListener("click", () => showZone(Number(btn.dataset.idx)));
+      });
+      showZone(4);
+
+      // Percentiles
+      document.getElementById("pct-list").innerHTML = p.pct.map(item => `
+        <div>
+          <div class="pct-row-top">
+            <span style="font-weight:600;color:var(--ink-soft);">${item.lbl}</span>
+            <span style="font-family:var(--font-mono);font-weight:700;color:${item.color};">${item.val}e</span>
+          </div>
+          <div class="pct-track">
+            <div class="pct-fill" style="width:${item.val}%;background:${item.color};"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Switch KDE Savant vs Grille 3x3 cliquable
+    const btnKde = document.getElementById("mode-kde");
+    const btnGrid = document.getElementById("mode-grid");
+    btnKde.addEventListener("click", () => {
+      btnKde.classList.add("active"); btnGrid.classList.remove("active");
+      document.getElementById("kde-view").style.display = "block";
+      document.getElementById("grid-view").style.display = "none";
+    });
+    btnGrid.addEventListener("click", () => {
+      btnGrid.classList.add("active"); btnKde.classList.remove("active");
+      document.getElementById("kde-view").style.display = "none";
+      document.getElementById("grid-view").style.display = "block";
+    });
+
+    document.querySelectorAll(".player-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".player-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        renderPlayer(tab.dataset.player);
+      });
+    });
+    renderPlayer("ohtani");
+
+    // Keyboard shortcut '/' for leaderboard quick filter
+    const searchInput = document.getElementById("quick-search");
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "SELECT") {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll("#lb-table tbody tr").forEach(tr => {
+        tr.style.display = tr.textContent.toLowerCase().includes(q) ? "" : "none";
+      });
+    });
+
+    // Klaviyo Live Form Submission
+    function renderStatus(box, title, payload) {
+      box.textContent = "";
+      const strong = document.createElement("strong");
+      strong.textContent = title;
+      const pre = document.createElement("pre");
+      pre.textContent = JSON.stringify(payload, null, 2);
+      box.appendChild(strong);
+      box.appendChild(pre);
+    }
+
+    document.getElementById("signup-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const firstName = document.getElementById("first_name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const role = document.getElementById("role").value;
+
+      // RGPD : consentement marketing explicite + double opt-in via l'endpoint subscription.
+      // La liste "Inscrits" (UJvDFc) est en double_opt_in : Klaviyo envoie l'email de confirmation.
+      const subPayload = {
+        data: {
+          type: "subscription",
+          attributes: {
+            custom_source: "landing_scoutbase",
+            profile: {
+              data: {
+                type: "profile",
+                attributes: {
+                  email,
+                  first_name: firstName,
+                  properties: { role, plan: "Free", matches_logged: 0, signup_source: "landing_scoutbase" }
+                }
+              }
+            }
+          },
+          relationships: { list: { data: { type: "list", id: "UJvDFc" } } }
+        }
+      };
+
+      // Événement Signed Up (alimente segments & flows ; le profil est déjà consenti).
+      const eventPayload = {
+        data: {
+          type: "event",
+          attributes: {
+            properties: { role, source: "landing_scoutbase" },
+            metric: { data: { type: "metric", attributes: { name: "Signed Up" } } },
+            profile: { data: { type: "profile", attributes: { email, first_name: firstName } } }
+          }
+        }
+      };
+
+      const box = document.getElementById("status-box");
+      box.style.display = "block";
+
+      try {
+        const headers = { "Content-Type": "application/json", "revision": "2026-10-15" };
+        const cid = encodeURIComponent(KLAVIYO_COMPANY_ID);
+        const [resS, resE] = await Promise.all([
+          fetch(`https://a.klaviyo.com/client/subscriptions/?company_id=${cid}`, {
+            method: "POST", headers, body: JSON.stringify(subPayload)
+          }),
+          fetch(`https://a.klaviyo.com/client/events/?company_id=${cid}`, {
+            method: "POST", headers, body: JSON.stringify(eventPayload)
+          })
+        ]);
+        renderStatus(box, `Klaviyo LIVE — Consentement + double opt-in HTTP ${resS.status} · Signed Up HTTP ${resE.status} (${email})`, { subscription: subPayload, event: eventPayload });
+      } catch (err) {
+        renderStatus(box, `Erreur réseau (${err.message}) — payload prêt :`, subPayload);
+      }
+    });
+  </script>
+</body>
+</html>
