@@ -1643,7 +1643,14 @@
         ]);
         renderStatus(box, `Klaviyo LIVE — Consentement + double opt-in HTTP ${resS.status} · Signed Up HTTP ${resE.status} (${email})`, { subscription: subPayload, event: eventPayload });
       } catch (err) {
-        renderStatus(box, `Erreur réseau (${err.message}) — payload prêt :`, subPayload);
+        const dnsBlocked = /Failed to fetch|NetworkError|load failed/i.test(err.message || "");
+        renderStatus(
+          box,
+          dnsBlocked
+            ? `Connexion à Klaviyo bloquée (filtre DNS/adblock ?) — désactive-le ou réessaie sur un autre réseau. (${email})`
+            : `Erreur réseau (${err.message}) — payload prêt :`,
+          dnsBlocked ? { note: "a.klaviyo.com doit être joignable", subscription: subPayload } : subPayload
+        );
       }
     });
   </script>

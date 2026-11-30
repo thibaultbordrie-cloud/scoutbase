@@ -123,8 +123,11 @@
             : "Un analyste ScoutBase te recontacte sous 24 h pour comprendre ce qui a bloqué et le corriger.";
         if (!ok) document.getElementById("result-text").textContent += " (enregistrement partiel : " + responses.map(r => r.status).join("/") + ")";
       } catch (err) {
-        document.getElementById("result-title").textContent = "Erreur réseau";
-        document.getElementById("result-text").textContent = "Ta note n'a pas pu être envoyée (" + err.message + "). Réessaie depuis l'email NPS.";
+        const dnsBlocked = /Failed to fetch|NetworkError|load failed/i.test(err.message || "");
+        document.getElementById("result-title").textContent = dnsBlocked ? "Connexion à Klaviyo bloquée" : "Erreur réseau";
+        document.getElementById("result-text").textContent = dnsBlocked
+          ? "Ta note n'a pas pu être envoyée : un filtre DNS/adblock bloque a.klaviyo.com sur ce réseau. Désactive-le (ou réessaie en 4G/5G) puis clique à nouveau."
+          : "Ta note n'a pas pu être envoyée (" + err.message + "). Réessaie depuis l'email NPS.";
       }
     }
 
