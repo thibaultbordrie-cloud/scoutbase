@@ -45,3 +45,12 @@ Domaine : enregistrer `scoutbase-demo.fr` (libre) ou utiliser `send.scoutbase.fr
 | **Attribution / Suivi / Données / Composer** | UTM gérés côté templates ; rien de bloquant | Settings → Attribution, Suivi, Données, Composer |
 
 Rappel : les pages de consentement hébergées (`consent-pages/`) couvrent l'**email**. SMS et WhatsApp ont leurs propres flux de consentement (mot-clé + STOP), gérés dans Settings → Message texte / WhatsApp.
+
+## 8. Pages de consentement — FAIT via l'éditeur Klaviyo (30/11/2026)
+Les 4 pages ont été traduites/brandées directement dans l'UI (Settings → Other → Consent pages → « Modifier la page » → Publier) :
+- **Page de préférences** : « Centre de préférences — ScoutBase », champs Email/Prénom/Nom, boutons « Enregistrer mes préférences » (couleur #2563EB) et « Me désabonner de tout ».
+- **Page d'abonnement** : « Nouvelle inscription — ScoutBase », Prénom/Nom, bouton « S'abonner ».
+- **Confirmation par e-mail (double opt-in)** : objet « Confirme ton abonnement — ScoutBase », titre « Confirme ton abonnement », bouton « Oui, je veux m'abonner », footer FR.
+- **Page de désabonnement** : titre « Se désabonner ».
+Les tags `{% unsubscribe %}` / `{% manage_preferences %}` des emails pointent vers ces pages.
+Note : les pages hébergées « custom code » (dossier `consent-pages/*.tmpl`) renvoient 403 sur ce plan — les garder en référence si le plan évolue.
