@@ -46,11 +46,16 @@ Domaine : enregistrer `scoutbase-demo.fr` (libre) ou utiliser `send.scoutbase.fr
 
 Rappel : les pages de consentement hébergées (`consent-pages/`) couvrent l'**email**. SMS et WhatsApp ont leurs propres flux de consentement (mot-clé + STOP), gérés dans Settings → Message texte / WhatsApp.
 
-## 8. Pages de consentement — FAIT via l'éditeur Klaviyo (30/11/2026)
-Les 4 pages ont été traduites/brandées directement dans l'UI (Settings → Other → Consent pages → « Modifier la page » → Publier) :
-- **Page de préférences** : « Centre de préférences — ScoutBase », champs Email/Prénom/Nom, boutons « Enregistrer mes préférences » (couleur #2563EB) et « Me désabonner de tout ».
-- **Page d'abonnement** : « Nouvelle inscription — ScoutBase », Prénom/Nom, bouton « S'abonner ».
-- **Confirmation par e-mail (double opt-in)** : objet « Confirme ton abonnement — ScoutBase », titre « Confirme ton abonnement », bouton « Oui, je veux m'abonner », footer FR.
-- **Page de désabonnement** : titre « Se désabonner ».
+## 8. Pages de consentement — FAIT via l'éditeur Klaviyo (30/11/2026), rebrand NPB « 常熱 #ScoutBassion »
+Les 4 pages ont été brandées directement dans l'UI (Settings → Other → Consent pages → « Modifier la page » → Publier), statut **ACTIF** :
+- **Page de préférences** (éditeur `preference-pages/5598c0fdea68421b959583d581b89558`) : titre « Centre de préférences — 常熱 #ScoutBassion », page navy `#0A1B33` + formulaire crème `#F7F3E9`, labels/champs navy, bouton « Enregistrer mes préférences » or `#A27B0A` texte `#000019`, lien « Me désabonner de tout ».
+- **Page d'abonnement** (`subscribe-pages/ebf2ad684301476e8e8a4e6144034adb`) : « Nouvelle inscription — 常熱 #ScoutBassion », mêmes couleurs, bouton « S'abonner » or.
+- **Confirmation par e-mail / double opt-in** (`double-opt-in-emails/6e22145b031d4ab5b77092e349a82356`) : objet « 常熱 #ScoutBassion — Confirme ton abonnement », titre « Confirme ton abonnement — 常熱 #ScoutBassion », bouton « Oui, je veux m'abonner » or, fond crème/page navy.
+- **Page de désabonnement** (`unsubscribe-pages/c37dbe5ff8c14414bfe3c85e3ef117bb`) : « Se désabonner · 常熱 #ScoutBassion », bouton « Me désabonner » or. (Lien système « Update your preferences » : étiquette encore en anglais, cosmétique.)
 Les tags `{% unsubscribe %}` / `{% manage_preferences %}` des emails pointent vers ces pages.
 Note : les pages hébergées « custom code » (dossier `consent-pages/*.tmpl`) renvoient 403 sur ce plan — les garder en référence si le plan évolue.
+
+## 9. Rebrand NPB des communications (30/11/2026)
+- **10 templates email** rebrandés via API (header navy `#0A1B33` + badge or « SB » + « スカウトベース · 常熱 #ScoutBassion », boutons CTA or `#A27B0A`/texte `#000019`, footer noir `#000019` + liséré or + slogan, headings façon maillot, ancien palette cobalt/slate intégralement remplacée).
+- **4 campagnes (draft)** : objets passés en « 常熱 #ScoutBassion — … » (ex. #04 : « 常熱 #ScoutBassion · Pré-saison 2027 — code SCOUT20 (−20 %) »), preview_text réécrits.
+- Voir `docs/BRAND-NPB.md` pour la charte complète (palette, motifs pinstripes/couture, ton).
