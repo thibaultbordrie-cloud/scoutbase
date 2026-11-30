@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centre de préférences — ScoutBase</title>
+<style>
+body{font-family:Inter,-apple-system,sans-serif;background:#FAFAFA;color:#0F172A;margin:0;padding:24px;}
+.wrap{max-width:560px;margin:0 auto;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:28px;}
+.logo{font-family:'Space Mono',monospace;font-weight:700;color:#2563EB;letter-spacing:.08em;font-size:13px;}
+h1{font-family:Syne,Inter,sans-serif;font-size:1.5rem;margin:8px 0;}
+p{font-size:.9rem;color:#475569;}
+form{margin-top:16px;}
+label{display:block;margin-bottom:12px;font-size:.9rem;color:#475569;}
+input[type=email],input[type=text]{width:100%;padding:10px;border:1px solid #CBD5E1;border-radius:8px;margin-top:4px;font-size:1rem;}
+fieldset{border:1px solid #E2E8F0;border-radius:10px;margin:16px 0;padding:12px 14px;}
+legend{font-size:.75rem;color:#64748B;padding:0 6px;text-transform:uppercase;}
+fieldset label{display:flex;gap:8px;align-items:flex-start;}
+button{background:#2563EB;color:#fff;border:0;border-radius:8px;padding:12px 20px;font-size:1rem;cursor:pointer;}
+.danger{border-top:1px dashed #E2E8F0;margin-top:16px;padding-top:12px;color:#DC2626;}
+footer{margin-top:20px;font-size:.75rem;color:#64748B;border-top:1px solid #E2E8F0;padding-top:12px;}
+a{color:#2563EB;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">SCOUTBASE</div>
+  <h1>Centre de préférences</h1>
+  <p>Gère tes abonnements email ScoutBase.</p>
+  <form action="" id="preferences_form" method="POST">
+    <input type="hidden" name="$fields" value="$email,$first_name,$last_name,$lists" />
+    <input type="hidden" name="$list_fields" value="$lists" />
+    <input type="hidden" name="$updated_profile_url" value="/p/preferences_updated" />
+    <input type="hidden" name="$unsubscribed_url" value="/p/unsubscribed" />
+    <label>Email
+      <input type="email" name="$email" required value="{% if request.POST|lookup:'$email' %}{{ request.POST|lookup:'$email' }}{% else %}{{ person.email|default:'' }}{% endif %}" />
+    </label>
+    <label>Prénom
+      <input type="text" name="$first_name" value="{% if request.POST|lookup:'$first_name' %}{{ request.POST|lookup:'$first_name' }}{% else %}{{ person.first_name|default:'' }}{% endif %}" />
+    </label>
+    <label>Nom
+      <input type="text" name="$last_name" value="{% if request.POST|lookup:'$last_name' %}{{ request.POST|lookup:'$last_name' }}{% else %}{{ person.last_name|default:'' }}{% endif %}" />
+    </label>
+    <fieldset>
+      <legend>Mes abonnements</legend>
+      <label><input type="checkbox" name="$lists" value="UJvDFc" /> <span><strong>ScoutBase — Inscrits</strong> : bienvenue, offres, analyses</span></label>
+      <label><input type="checkbox" name="$lists" value="Yg4ahp" /> <span><strong>Le Lab</strong> : newsletter mensuelle</span></label>
+    </fieldset>
+    <label class="danger"><input type="checkbox" name="$unsubscribe" value="true" /> Me désabonner de tous les emails ScoutBase</label>
+    <button type="submit">Enregistrer</button>
+  </form>
+  <footer>ScoutBase Analytics · 8 rue Gaston Marchou, 33300 Bordeaux, France · <a href="mailto:contact@scoutbase-demo.fr">contact@scoutbase-demo.fr</a> · <a href="https://thibaultbordrie-cloud.github.io/scoutbase/confidentialite.html">Politique de confidentialité</a></footer>
+</div>
+</body>
+</html>

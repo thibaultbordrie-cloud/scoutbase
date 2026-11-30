@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Centre de préférences — ScoutBase</title>
+  <meta name="description" content="Gère tes abonnements email ScoutBase : newsletters, offres et analyses baseball. Double opt-in, désinscription en 1 clic.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ScoutBase — Baseball Data Lab">
+  <meta property="og:title" content="Centre de préférences — ScoutBase">
+  <meta property="og:description" content="Gère tes abonnements email ScoutBase.">
+  <meta property="og:url" content="https://thibaultbordrie-cloud.github.io/scoutbase/preferences.html">
+  <meta property="og:image" content="https://thibaultbordrie-cloud.github.io/scoutbase/og-image.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--canvas:#FAFAFA;--surface:#FFFFFF;--ink:#0F172A;--muted:#64748B;--muted-dark:#475569;--line:#E2E8F0;--cobalt:#2563EB;--cobalt-soft:#EFF6FF;--hot:#DC2626;}
+    *{box-sizing:border-box;}
+    body{margin:0;background:var(--canvas);color:var(--ink);font-family:'Inter',-apple-system,sans-serif;line-height:1.55;}
+    .wrap{max-width:640px;margin:0 auto;padding:40px 20px 64px;}
+    .back{display:inline-block;font-size:13px;color:var(--cobalt);font-weight:600;margin-bottom:20px;text-decoration:none;}
+    .logo{font-family:'Space Mono',monospace;font-weight:700;color:var(--cobalt);letter-spacing:.08em;font-size:13px;}
+    h1{font-family:'Syne','Inter',sans-serif;font-size:clamp(1.6rem,4vw,2.4rem);font-weight:800;letter-spacing:-.02em;margin:8px 0 10px;}
+    .maj{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:24px;}
+    section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:14px;}
+    h2{font-family:'Syne',sans-serif;font-size:1.05rem;margin:0 0 8px;}
+    p,label{font-size:.92rem;color:var(--muted-dark);}
+    label{display:block;margin-bottom:12px;}
+    input[type=email],input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-top:4px;font-size:1rem;background:#fff;color:var(--ink);}
+    fieldset{border:1px solid var(--line);border-radius:10px;margin:16px 0;padding:12px 14px;}
+    legend{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:0 6px;}
+    fieldset label{display:flex;gap:10px;align-items:flex-start;}
+    button{background:var(--cobalt);color:#fff;border:0;border-radius:8px;padding:12px 22px;font-size:1rem;font-weight:600;cursor:pointer;}
+    button:hover{filter:brightness(1.08);}
+    .note{font-size:.8rem;color:var(--muted);margin-top:12px;}
+    footer{margin-top:24px;border-top:1px solid var(--line);padding-top:14px;font-size:11px;color:var(--muted);}
+    a{color:var(--cobalt);}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="index.html">&larr; Retour à ScoutBase</a>
+  <div class="logo">SCOUTBASE · BASEBALL DATA LAB</div>
+  <h1>Centre de préférences</h1>
+  <p class="maj">Double opt-in · Désinscription en 1 clic dans chaque email</p>
+
+  <section>
+    <h2>Mes abonnements email</h2>
+    <p>Renseigne ton email puis coche les contenus que tu veux recevoir. L'inscription est confirmée par email (double opt-in, conforme RGPD).</p>
+    <form id="pref-form">
+      <label>Email
+        <input type="email" id="email" required placeholder="prenom@club.fr">
+      </label>
+      <label>Prénom
+        <input type="text" id="first_name" placeholder="Prénom">
+      </label>
+      <fieldset>
+        <legend>Abonnements</legend>
+        <label><input type="checkbox" name="list" value="UJvDFc" checked> <span><strong>ScoutBase — Inscrits</strong> : série de bienvenue, offres et analyses</span></label>
+        <label><input type="checkbox" name="list" value="Yg4ahp"> <span><strong>Le Lab</strong> : newsletter mensuelle (études data baseball)</span></label>
+      </fieldset>
+      <button type="submit">Enregistrer mes préférences</button>
+      <p id="msg" class="note"></p>
+    </form>
+  </section>
+
+  <section>
+    <h2>Me désabonner de tout</h2>
+    <p>Le lien <em>« Se désinscrire en 1 clic »</em> présent dans chaque email ScoutBase arrête immédiatement tous les envois. Tu peux aussi écrire à <a href="mailto:contact@scoutbase-demo.fr">contact@scoutbase-demo.fr</a> (droit d'opposition RGPD, réponse sous 30 jours).</p>
+  </section>
+
+  <footer>
+    ScoutBase Analytics · 8 rue Gaston Marchou, 33300 Bordeaux, France · <a href="mailto:contact@scoutbase-demo.fr">contact@scoutbase-demo.fr</a> · <a href="confidentialite.html">Mentions légales &amp; confidentialité</a>
+  </footer>
+</main>
+<script>
+  const CID = "WxnMta", REV = "2026-10-15";
+  document.getElementById("pref-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    const firstName = document.getElementById("first_name").value.trim();
+    const msg = document.getElementById("msg");
+    const lists = [...document.querySelectorAll('input[name="list"]:checked')].map(c => c.value);
+    if (!email) { msg.textContent = "Indique ton email."; return; }
+    if (!lists.length) { msg.textContent = "Coche au moins une liste — ou utilise le lien « Se désinscrire en 1 clic » de nos emails pour tout arrêter."; return; }
+    msg.textContent = "Enregistrement en cours…";
+    try {
+      for (const listId of lists) {
+        const r = await fetch(`https://a.klaviyo.com/client/subscriptions/?company_id=${CID}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "revision": REV },
+          body: JSON.stringify({ data: { type: "subscription", attributes: { custom_source: "centre_preferences", profile: { data: { type: "profile", attributes: { email, first_name: firstName, properties: { signup_source: "centre_preferences" } } } } }, relationships: { list: { data: { type: "list", id: listId } } } } })
+        });
+        if (!r.ok) throw new Error((await r.text()) || r.status);
+      }
+      msg.textContent = "Préférences enregistrées. Un email de confirmation vient de partir (double opt-in) : clique sur le lien pour confirmer ton abonnement.";
+    } catch (err) {
+      msg.textContent = "Erreur lors de l'enregistrement. Réessaie, ou écris à contact@scoutbase-demo.fr.";
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirme ton abonnement — ScoutBase</title>
+<style>
+body{font-family:Inter,-apple-system,sans-serif;background:#FAFAFA;color:#0F172A;margin:0;padding:24px;}
+.wrap{max-width:520px;margin:0 auto;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:28px;text-align:center;}
+.logo{font-family:'Space Mono',monospace;font-weight:700;color:#2563EB;letter-spacing:.08em;font-size:13px;}
+h1{font-family:Syne,Inter,sans-serif;font-size:1.5rem;margin:16px 0 8px;}
+p{font-size:.95rem;color:#475569;}
+a{color:#2563EB;}
+footer{margin-top:20px;font-size:.75rem;color:#64748B;border-top:1px solid #E2E8F0;padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">SCOUTBASE</div>
+  <h1>Vérifie ta boîte mail</h1>
+  <p>Un email de confirmation vient de partir à <strong>{{ person.email|default:'ton adresse' }}</strong>. Clique sur le lien qu’il contient pour activer ton abonnement (double opt-in, conforme RGPD).</p>
+  <p>Tu ne le vois pas ? Vérifie tes spams, ou écris-nous à <a href="mailto:contact@scoutbase-demo.fr">contact@scoutbase-demo.fr</a>.</p>
+  <footer>ScoutBase Analytics · 8 rue Gaston Marchou, 33300 Bordeaux, France · <a href="https://thibaultbordrie-cloud.github.io/scoutbase/confidentialite.html">Politique de confidentialité</a></footer>
+</div>
+</body>
+</html>

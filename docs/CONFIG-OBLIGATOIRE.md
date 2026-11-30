@@ -1,0 +1,33 @@
+# Checklist obligatoire — compte Klaviyo WxnMta (ScoutBase Analytics)
+
+## 1. Pages de consentement — templates prêts dans `consent-pages/` (à coller dans Settings → Other → Consent pages)
+Voir `consent-pages/README.md`. Les tags `{% unsubscribe %}` / `{% manage_preferences %}` des emails pointent vers ces pages.
+
+## 2. Double opt-in — VÉRIFIÉ ON via API
+Liste `UJvDFc` (Inscrits) : `opt_in_process = double_opt_in`. La BDD `W36JuB` (BDD Promo M2) reste en `NEVER_SUBSCRIBED` : **ne jamais la cibler** en campagne.
+
+## 3. Délivrabilité — DNS obligatoire (exigences Gmail/Yahoo bulk senders)
+Domaine : enregistrer `scoutbase-demo.fr` (libre) ou utiliser `send.scoutbase.fr` (ne PAS utiliser la racine scoutbase.fr, déjà utilisée par une autre app).
+- Branded sending domain Klaviyo (Settings > Email) : ajouter les 3 CNAME DKIM fournis par Klaviyo sur `send.<domaine>`.
+- SPF : TXT sur `send.<domaine>` : `v=spf1 include:spf.klaviyo.com ~all`
+- DMARC : TXT `_dmarc.<domaine>` : `v=DMARC1; p=none; rua=mailto:dmarc@<domaine>` puis passer `p=quarantine` puis `p=reject`.
+- Changer l'expéditeur par défaut (Settings > Email) : `honor9133@duck.com` → `bonjour@send.<domaine>` + nom « ScoutBase ».
+- Optionnel : BIMI (logo VMC).
+
+## 4. Sécurité
+- Settings → API keys : révoquer la clé privée `pk_…` (partagée dans une conversation), en créer une nouvelle, la stocker dans un gestionnaire de secrets. Jamais dans le code/repo.
+
+## 5. Compte
+- Settings → General : industry = Sports & Recreation ; website URL → domaine custom quand prêt (actuellement github.io).
+
+## 6. Avant tout premier envoi
+- Test send vers la seed list `QPPRuy` (1 membre).
+- A/B test sur l'objet dans l'UI de la campagne.
+- Vérifier rendu mobile, liens (domaine), désinscription 1 clic (déjà dans les templates).
+
+## IDs de référence
+- Listes : UJvDFc (Inscrits, double opt-in), Yg4ahp (Le Lab), W36JuB (BDD M2 — test interne uniquement), QPPRuy (seed), S5RWHN (défaut), RCJqwG (Ambassadeurs), VVeuvF (VIP), XZxpwu (SMS, vide)
+- Segments : U29QAj (Engagés 30j), S2dcd6 (Sunset 75j+), VLjtUQ (Coachs), RC9auk (VIP payants), etc.
+- Flows live : 01 Welcome, 04 Winback J+21, 06 Checkout abandonné, 08 Browse abandonment
+- Campagnes draft : #01 Le Lab, #02 Offre Club, #03 Cross-Sell VIP, #04 Lancement SCOUT20 (id `01M8PDGR1AZZ16SRENA8APE0Y4`, audience UJvDFc − W36JuB − S2dcd6)
+- Site : https://thibaultbordrie-cloud.github.io/scoutbase/ (centre de préférences auto-hébergé : `preferences.html`)
