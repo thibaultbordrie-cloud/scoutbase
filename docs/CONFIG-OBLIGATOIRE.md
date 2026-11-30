@@ -46,23 +46,23 @@ Domaine : enregistrer `scoutbase-demo.fr` (libre) ou utiliser `send.scoutbase.fr
 
 Rappel : les pages de consentement hébergées (`consent-pages/`) couvrent l'**email**. SMS et WhatsApp ont leurs propres flux de consentement (mot-clé + STOP), gérés dans Settings → Message texte / WhatsApp.
 
-## 8. Pages de consentement — FAIT via l'éditeur Klaviyo (30/11/2026), rebrand NPB « 常熱 #ScoutBassion »
+## 8. Pages de consentement — FAIT via l'éditeur Klaviyo (30/11/2026), rebrand NPB « ScoutBase #ScoutBassion »
 Les 4 pages ont été brandées directement dans l'UI (Settings → Other → Consent pages → « Modifier la page » → Publier), statut **ACTIF** :
-- **Page de préférences** (éditeur `preference-pages/30f6a24f982d432bbfc7bf06758f076e`) : titre « Centre de préférences — 常熱 #ScoutBassion », page navy `#0A1B33` + formulaire crème `#F7F3E9`, labels/champs navy, bouton « Enregistrer mes préférences » or `#A27B0A` texte `#000019`, **arrondi 0 (boutons angulaires)**.
-- **Page d'abonnement** (`subscribe-pages/567acaa7e75c462ab71614a68b3622f3`) : « Nouvelle inscription — 常熱 #ScoutBassion », mêmes couleurs, bouton « S'abonner » or carré.
-- **Confirmation par e-mail / double opt-in** (`double-opt-in-emails/6e22145b031d4ab5b77092e349a82356`) : objet « 常熱 #ScoutBassion — Confirme ton abonnement », titre « Confirme ton abonnement — 常熱 #ScoutBassion », bouton « Oui, je veux m'abonner » or, fond crème/page navy.
-- **Page de désabonnement** (`unsubscribe-pages/5cf82232d1da4fc59e24219e73211754`) : « Se désabonner · 常熱 #ScoutBassion », bouton « Me désabonner » or carré. (Lien système « Update your preferences » : étiquette encore en anglais, cosmétique.)
+- **Page de préférences** (éditeur `preference-pages/30f6a24f982d432bbfc7bf06758f076e`) : titre « Centre de préférences — ScoutBase #ScoutBassion », page navy `#0A1B33` + formulaire crème `#F7F3E9`, labels/champs navy, bouton « Enregistrer mes préférences » or `#A27B0A` texte `#000019`, **arrondi 0 (boutons angulaires)**.
+- **Page d'abonnement** (`subscribe-pages/567acaa7e75c462ab71614a68b3622f3`) : « Nouvelle inscription — ScoutBase #ScoutBassion », mêmes couleurs, bouton « S'abonner » or carré.
+- **Confirmation par e-mail / double opt-in** (`double-opt-in-emails/6e22145b031d4ab5b77092e349a82356`) : objet « ScoutBase #ScoutBassion — Confirme ton abonnement », titre « Confirme ton abonnement — ScoutBase #ScoutBassion », bouton « Oui, je veux m'abonner » or, fond crème/page navy.
+- **Page de désabonnement** (`unsubscribe-pages/5cf82232d1da4fc59e24219e73211754`) : « Se désabonner · ScoutBase #ScoutBassion », bouton « Me désabonner » or carré. (Lien système « Update your preferences » : étiquette encore en anglais, cosmétique.)
 Les tags `{% raw %}{% unsubscribe %}{% endraw %}` / `{% raw %}{% manage_preferences %}{% endraw %}` des emails pointent vers ces pages.
 Note : les pages hébergées « custom code » (dossier `consent-pages/*.tmpl`) renvoient 403 sur ce plan — les garder en référence si le plan évolue.
 
 ## 9. Rebrand NPB des communications (30/11/2026)
-- **10 templates email** rebrandés via API (header navy `#0A1B33` + badge or « SB » + « スカウトベース · 常熱 #ScoutBassion », boutons CTA or `#A27B0A`/texte `#000019`, footer noir `#000019` + liséré or + slogan, headings façon maillot, ancien palette cobalt/slate intégralement remplacée).
-- **4 campagnes (draft)** : objets passés en « 常熱 #ScoutBassion — … » (ex. #04 : « 常熱 #ScoutBassion · Pré-saison 2027 — code SCOUT20 (−20 %) »), preview_text réécrits, `from_label` = « ScoutBase · 常熱 ». Boutons email carrés (radius 0, bordure 2px `#000019`, VML arcsize 0).
+- **10 templates email** rebrandés via API (header navy `#0A1B33` + badge or « SB » + « BASEBALL DATA LAB · #ScoutBassion », boutons CTA or `#A27B0A`/texte `#000019`, footer noir `#000019` + liséré or + slogan, headings façon maillot, ancien palette cobalt/slate intégralement remplacée).
+- **4 campagnes (draft)** : objets passés en « ScoutBase #ScoutBassion — … » (ex. #04 : « ScoutBase #ScoutBassion · Pré-saison 2027 — code SCOUT20 (−20 %) »), preview_text réécrits, `from_label` = « ScoutBase · ScoutBase ». Boutons email carrés (radius 0, bordure 2px `#000019`, VML arcsize 0).
 - Voir `docs/BRAND-NPB.md` pour la charte complète (palette, motifs pinstripes/couture, ton).
 
 ## 10. Tests A/B + segments + envoi test (30/11/2026, API rev 2026-10-15)
 - **A/B content test sur les 4 campagnes** : variante B créée (`POST /api/campaign-variations/`) + `ab_test = {winner_metric, winner_percentage: 90, winner_wait_hours: 4}` sur chaque message (visible dans l'UI : « Test A/B », durée 4 h). Métriques : `opens_unique` (#01 Le Lab), `clicks_unique` (#02/03/04).
 - **UTM custom par campagne** : `utm_campaign` static (ex. `pre_saison_2027_scout20`) + `utm_content` dynamique `variation_name` pour lire A/B dans les analytics.
-- **Segments créés** : `SZ7qVt` « 常熱 — Engagés 90 j (ouvert ou cliqué) » et `Rqj4hc` « 常熱 — VIP acheteurs (≥1 commande) » (consentement email subscribed requis en AND). Le prédictif CLV n'est pas dispo sur ce compte (pas d'historique commandes).
-- **Test d'opt-in réel** : seed `honor9133@duck.com` inscrit via `/client/subscriptions/` sur `UJvDFc` (HTTP 202) → email de confirmation double opt-in brandé 常熱 envoyé (rien n'est envoyé avant confirmation).
+- **Segments créés** : `SZ7qVt` « ScoutBase — Engagés 90 j (ouvert ou cliqué) » et `Rqj4hc` « ScoutBase — VIP acheteurs (≥1 commande) » (consentement email subscribed requis en AND). Le prédictif CLV n'est pas dispo sur ce compte (pas d'historique commandes).
+- **Test d'opt-in réel** : seed `honor9133@duck.com` inscrit via `/client/subscriptions/` sur `UJvDFc` (HTTP 202) → email de confirmation double opt-in brandé ScoutBase envoyé (rien n'est envoyé avant confirmation).
 - Campagnes toujours en **Draft** (aucun envoi marketing) — prêtes à être planifiées après domaine d'envoi propre.

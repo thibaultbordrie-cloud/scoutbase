@@ -1,5 +1,5 @@
 /* ============================================================
-   ScoutBase × NPB — "常熱 #ScoutBassion" theme layer
+   ScoutBase × NPB — "ScoutBase #ScoutBassion" theme layer
    Chargé APRÈS le CSS existant : surcharge cascade (thème).
    Palette : navy "kachi-iro" #0A1B33 · gold Buffaloes #A27B0A
    · black #000019 · cream #F7F3E9 · couture balle #C8102E
@@ -61,7 +61,7 @@ nav.links a:hover, nav.links a.active { color: var(--gold-hi) !important; opacit
 .ticker-item .up { color: #4ADE80 !important; }
 .ticker-item .down { color: #F87171 !important; }
 
-/* ---------- Hero : panneau navy géant + stade de nuit NPB, titre Anton, 常熱 vertical ---------- */
+/* ---------- Hero : panneau navy géant + stade de nuit NPB, titre Anton, ScoutBase vertical ---------- */
 .hero {
   position: relative;
   background-color: var(--navy) !important;
@@ -78,8 +78,8 @@ nav.links a:hover, nav.links a.active { color: var(--gold-hi) !important; opacit
   margin-top: 28px;
   overflow: hidden;
 }
-.hero::after { /* 常熱 vertical façon affiche NPB */
-  content: "常熱 #SCOUTBassion";
+.hero::after { /* ScoutBase vertical façon affiche NPB */
+  content: "SCOUTBASE #SCOUTBASSION";
   position: absolute;
   top: 18px; right: 14px;
   writing-mode: vertical-rl;
@@ -304,7 +304,7 @@ footer a { color: var(--gold-hi) !important; }
 .wrap > footer, main footer { padding-left: 24px; padding-right: 24px; }
 
 /* ---------- Titres de page avec glyphe JP ---------- */
-.page-head .kicker::before { content: "常熱 · "; }
+.page-head .kicker::before { content: "SCOUTBASE · "; }
 
 /* ---------- Pages à styles inline (preferences, confidentialite) ---------- */
 .wrap > section, main.wrap section {
