@@ -330,3 +330,91 @@ input[type=email], input[type=text], select {
 }
 fieldset { border: 2px solid var(--navy) !important; border-radius: 0 !important; }
 legend { color: var(--gold) !important; font-family: var(--font-npb-mono) !important; text-transform: uppercase; }
+
+/* ============================================================
+   NPB v2 — BOUTONS ANGULAIRES (zéro arrondi, façon étiquette de
+   maillot / ticket stub) : coins coupés + ombre dure + couture
+   pointillée interne. CTA principal en parallélogramme biseauté.
+   ============================================================ */
+.btn, .tier-btn, .wrap button, button.btn {
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  box-shadow: none !important;
+  filter: drop-shadow(4px 4px 0 var(--ink-npb));
+  position: relative;
+}
+.btn:hover, .tier-btn:hover, .wrap button:hover, button.btn:hover {
+  transform: translate(-1px,-1px);
+  filter: drop-shadow(5px 5px 0 var(--ink-npb));
+}
+/* couture pointillée interne (ballon) */
+.btn::after, .tier-btn::after, .wrap button::after, .btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px dashed rgba(0,0,25,0.55);
+  pointer-events: none;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+}
+/* CTA principal : parallélogramme biseauté (style maillot) */
+.btn-primary, .signup-card button[type="submit"] {
+  border-radius: 0 !important;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  box-shadow: none !important;
+  filter: drop-shadow(5px 5px 0 var(--ink-npb));
+  padding-left: 30px !important;
+  padding-right: 30px !important;
+}
+.btn-primary::after, .signup-card button[type="submit"]::after {
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  border-style: dashed;
+}
+/* bannières CTA : bande or inclinée façon header de stade */
+.npb-band {
+  background: var(--gold);
+  border-top: 3px solid var(--ink-npb);
+  border-bottom: 3px solid var(--ink-npb);
+  transform: skewY(-1.2deg);
+  margin: 34px -24px 10px;
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  box-shadow: 6px 6px 0 rgba(0,0,25,0.85);
+}
+.npb-band > * { transform: skewY(1.2deg); }
+.npb-band .band-jp {
+  font-family: var(--font-npb-jp);
+  font-weight: 900;
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  color: var(--ink-npb);
+  line-height: 1;
+}
+.npb-band .band-txt {
+  font-family: var(--font-npb-mono);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-npb);
+}
+.npb-band .btn { background: var(--ink-npb) !important; color: var(--gold-hi) !important; border-color: var(--ink-npb) !important; }
+.npb-band .btn::after { border-color: rgba(232,199,102,0.6); }
+/* compteur "magic number" façon tableau d'affichage */
+.magic {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  background: var(--ink-npb);
+  color: var(--gold-hi);
+  font-family: var(--font-npb-mono);
+  padding: 6px 12px;
+  border: 2px solid var(--gold);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+.magic b { font-family: var(--font-npb-display); font-size: 20px; color: #fff; letter-spacing: 0.04em; }

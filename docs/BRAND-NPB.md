@@ -42,3 +42,6 @@ Recherche d'inspiration menée le 30 nov 2026 : identité des **Orix Buffaloes**
 2. Le rouge #C8102E uniquement pour les coutures (détails), jamais en CTA.
 3. Tout nouveau visuel : navy en fond, or pour l'accent, crème pour le texte, katakana en outline.
 4. Sujets d'email : max ~55 caractères, commencer par le kanji/slogan quand pertinent.
+
+## 6. v2 — Boutons angulaires (30/11/2026)
+Zéro arrondi partout : `border-radius: 0`. Site : coins coupés `clip-path` (ticket stub) ou parallélogramme biseauté pour le CTA principal + ombre dure `drop-shadow` + couture pointillée interne (`::after` dashed). Emails : `border-radius:0` + bordure 2px `#000019`, VML `arcsize="0%"`. Pages de consentement Klaviyo : champ « Arrondi des angles » = 0. Bande CTA inclinée `.npb-band` (« 7e manche — 常熱 ») + compteur `.magic` (MAGIC NUMBER).
