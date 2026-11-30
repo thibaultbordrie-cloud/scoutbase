@@ -34,7 +34,7 @@ Recherche d'inspiration menée le 30 nov 2026 : identité des **Orix Buffaloes**
 
 - **Site** : `npb.css` (thème complet, chargé après le CSS existant sur les 8 pages), `favicon.svg`, `og-image.svg`, copies `index.html` / `preferences.html`.
 - **Klaviyo** : 4 pages de consentement (couleurs navy/gold + titres JP dans l'éditeur), templates email (header navy pinstripe + tampon SB or + slogan 常熱 #ScoutBassion), campagnes (objets), flows (contenus via templates).
-- **Visuels générés** (Dreamina) : `assets/img/` — hero stade de nuit, bannière email, badge.
+- **Visuels générés (Google Imagen)** : `assets/img/hero-stadium-npb.jpg` (stade de nuit kachi-iro + arcs Statcast or), `assets/img/banner-tunneling-npb.jpg` (balle spin + anneaux or), `assets/img/gear-radar-npb.jpg` (radar Pocket dugout), `og-image.jpg` (1200×630 social) — également téléversés sur le CDN Klaviyo.
 
 ## 5. Règles
 

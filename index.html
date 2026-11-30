@@ -10,7 +10,7 @@
   <meta property="og:title" content="ScoutBase — Baseball Telemetry, Heat Maps &amp; Sabermetrics">
   <meta property="og:description" content="ScoutBase — Baseball Data Lab : spray chart, heat map xBA, exit velocity et rapports de match pour joueurs, coachs et clubs. Essai gratuit, sans engagement.">
   <meta property="og:url" content="https://thibaultbordrie-cloud.github.io/scoutbase/index.html">
-  <meta property="og:image" content="https://thibaultbordrie-cloud.github.io/scoutbase/og-image.svg">
+  <meta property="og:image" content="https://thibaultbordrie-cloud.github.io/scoutbase/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -900,9 +900,11 @@
 
       <nav class="links" aria-label="Navigation principale">
         <a href="#telemetry" class="active">Télémétrie</a>
-        <a href="#leaderboard">Leaderboard</a>
+        <a href="#parcours">Parcours CRM</a>
+        <a href="lab.html">Le Lab</a>
+        <a href="shop.html">Boutique</a>
         <a href="#tarifs">Tarifs</a>
-        <a href="#signup">Accès gratuit &rarr;</a>
+        <a href="presentation.html">Dossier</a>
       </nav>
     </div>
   </header>
@@ -1137,7 +1139,7 @@
               <th class="num">HR / ERA</th>
               <th class="num">wRC+ / FIP-</th>
               <th class="num">WAR</th>
-              <th class="num" style="color:var(--cobalt);">PIV</th>
+              <th class="num" style="color:var(--gold-hi);">PIV</th>
             </tr>
           </thead>
           <tbody>
@@ -1192,10 +1194,57 @@
       <div class="scroll-hint">← FAITES GLISSER LE TABLEAU →</div>
     </section>
 
+    <!-- SIMULATEUR PARCOURS CRM KLAVIYO (INNOVATION SOUTENANCE) -->
+    <section class="section" id="parcours">
+      <div class="sec-head">
+        <span class="ghost-num" aria-hidden="true">03</span>
+        <div>
+          <div class="kicker">自動化 · KLAVIYO LIVE · AFFICHER / MASQUER</div>
+          <h2 class="sec-title">Simulateur Parcours CRM</h2>
+        </div>
+        <span class="viz-sub">9 FLOWS · 11 TEMPLATES · 4 CAMPAGNES A/B</span>
+      </div>
+
+      <div class="crm-sim">
+        <div class="crm-controls">
+          <div class="crm-role-tabs" role="tablist" aria-label="Choisir un persona baseball">
+            <button type="button" class="crm-role-btn active" data-crm-role="Frappeur">Frappeur (Bat)</button>
+            <button type="button" class="crm-role-btn" data-crm-role="Lanceur">Lanceur (Pitch)</button>
+            <button type="button" class="crm-role-btn" data-crm-role="Coach">Coach / Club</button>
+          </div>
+          <label class="crm-radar-toggle">
+            <input type="checkbox" id="crm-radar-check">
+            <span>person.has_radar_sensor == true</span>
+          </label>
+        </div>
+
+        <div class="crm-grid">
+          <div class="crm-box">
+            <div class="crm-box-kicker">Segments Klaviyo attribués</div>
+            <div class="crm-chips" id="crm-segments"></div>
+            <div class="crm-box-kicker" style="margin-top:6px;">Scénarios automatisés actifs</div>
+            <ul class="crm-flow-list" id="crm-flows"></ul>
+          </div>
+
+          <div class="crm-email-preview">
+            <div class="crm-email-code" id="crm-liquid-tag">{% if person.role == 'Frappeur' %} · has_radar_sensor == false</div>
+            <div style="font-family:var(--font-npb-mono);font-size:10px;font-weight:700;letter-spacing:0.14em;color:var(--gold);text-transform:uppercase;">BLOC CONDITIONNEL 02 · NEWSLETTER LE LAB #01</div>
+            <h4 id="crm-email-h1">Approche 2 strikes : raccourcir le swing sur rapide haute</h4>
+            <p id="crm-email-p1">Face à un lanceur qui attaque le haut de la zone, remonter légèrement les mains au départ réduit le retard de 18 ms et ouvre le champ opposé.</p>
+            <div class="crm-email-divider"></div>
+            <div style="font-family:var(--font-npb-mono);font-size:10px;font-weight:700;letter-spacing:0.14em;color:var(--gold);text-transform:uppercase;">BLOC CONDITIONNEL 04 · ÉQUIPEMENT &amp; CATALOGUE</div>
+            <h4 id="crm-email-h2">Capteur Radar Pocket Connecté (89 €)</h4>
+            <p id="crm-email-p2">Compact, calibré en 10 secondes derrière le filet : mesure ta vraie Exit Velocity et synchronise-la à ScoutBase.</p>
+            <a id="crm-email-cta" class="btn" href="lab.html#frappeur" style="font-size:12px;padding:10px 18px;"><span>Voir la page cible</span><span>&rarr;</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- PRICING -->
     <section class="section" id="tarifs" style="border-bottom:0;">
       <div class="sec-head">
-        <span class="ghost-num" aria-hidden="true">03</span>
+        <span class="ghost-num" aria-hidden="true">04</span>
         <div>
           <div class="kicker">オファー · SANS ENGAGEMENT · PAUSE HORS SAISON EN 1 CLIC</div>
           <h2 class="sec-title">Tarification transparente</h2>
@@ -1254,38 +1303,135 @@
     <div class="npb-band">
       <span class="band-jp">7e manche — 常熱</span>
       <span class="band-txt">Pré-saison 2027 · Code SCOUT20 = −20 % sur tous les plans · walk-off garanti</span>
-      <a class="btn" href="#signup"><span>Je réserve ma place</span><span aria-hidden="true">&rarr;</span></a>
+      <a class="btn" id="apply-scout20-btn" href="?code=SCOUT20#tarifs"><span>Activer SCOUT20 (−20 %)</span><span aria-hidden="true">&rarr;</span></a>
     </div>
 
     <footer style="border-top:1px solid var(--line);">
       <span>ScoutBase · 常熱 #ScoutBassion · スカウトベース — Expédition via Klaviyo · Désinscription en 1 clic dans chaque email</span>
-      <span>Double Opt-in &amp; RGPD · <a href="confidentialite.html" style="color:var(--cobalt);text-decoration:underline;">Politique de confidentialité</a> · Mobile-First 411 px</span>
-    
-      <span style="display:block;margin-top:8px;font-size:11px;color:var(--muted,#64748B);">ScoutBase Analytics · 8 rue Gaston Marchou, 33300 Bordeaux, France · <a href="mailto:contact@scoutbase-demo.fr" style="color:var(--cobalt,#2563EB);">contact@scoutbase-demo.fr</a> · <a href="confidentialite.html" style="color:var(--cobalt,#2563EB);">Mentions légales &amp; confidentialité</a> · <a href="preferences.html" style="color:var(--cobalt,#2563EB);">Centre de préférences</a></span>
+      <span>Double Opt-in &amp; RGPD · <a href="confidentialite.html" style="text-decoration:underline;">Politique de confidentialité</a> · <a href="presentation.html" style="text-decoration:underline;">Dossier Soutenance</a> · Mobile-First 411 px</span>
+
+      <span style="display:block;margin-top:8px;font-size:11px;color:rgba(247,243,233,0.72);">ScoutBase Analytics · 8 rue Gaston Marchou, 33300 Bordeaux, France · <a href="mailto:contact@scoutbase-demo.fr">contact@scoutbase-demo.fr</a> · <a href="confidentialite.html">Mentions légales &amp; confidentialité</a> · <a href="preferences.html">Centre de préférences</a></span>
     </footer>
   </main>
 
   <script>
     const KLAVIYO_COMPANY_ID = "WxnMta";
+    function applyScout20Promo() {
+      try { sessionStorage.setItem("scoutbase_promo", "SCOUT20"); } catch (e) {}
+      document.querySelectorAll(".tier-price").forEach(function (el) {
+        if (el.dataset.promoApplied) return;
+        var txt = (el.firstChild && el.firstChild.textContent) || "";
+        var m = txt.match(/^(\d+)\s*€/);
+        if (m && parseInt(m[1], 10) > 0) {
+          var orig = parseInt(m[1], 10);
+          var p = Math.round(orig * 0.8 * 100) / 100;
+          el.dataset.promoApplied = "1";
+          var smallHtml = el.querySelector("small") ? el.querySelector("small").outerHTML : "";
+          el.innerHTML = '<span class="price-old">' + orig + ' €</span>' + p.toFixed(2).replace(".", ",") + " €" + smallHtml;
+        }
+      });
+      var b = document.getElementById("promo-banner");
+      if (b) { b.style.display = "block"; }
+    }
     (function () {
       var params = new URLSearchParams(window.location.search);
       if ((params.get("code") || "").toUpperCase() === "SCOUT20") {
-        try { sessionStorage.setItem("scoutbase_promo", "SCOUT20"); } catch (e) {}
+        applyScout20Promo();
+      } else {
+        var promo = null;
+        try { promo = sessionStorage.getItem("scoutbase_promo"); } catch (e) {}
+        if (promo === "SCOUT20") applyScout20Promo();
       }
-      var promo = null;
-      try { promo = sessionStorage.getItem("scoutbase_promo"); } catch (e) {}
-      if (promo === "SCOUT20") {
-        document.querySelectorAll(".tier-price").forEach(function (el) {
-          var txt = (el.firstChild && el.firstChild.textContent) || "";
-          var m = txt.match(/^(\d+)\s*€/);
-          if (m) {
-            var p = Math.round(parseInt(m[1], 10) * 0.8 * 100) / 100;
-            el.firstChild.textContent = p.toFixed(2).replace(".", ",") + " €";
-          }
+      var btn = document.getElementById("apply-scout20-btn");
+      if (btn) {
+        btn.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          applyScout20Promo();
+          var t = document.getElementById("tarifs");
+          if (t) t.scrollIntoView({ behavior: "smooth" });
         });
-        var b = document.getElementById("promo-banner");
-        if (b) { b.style.display = "block"; }
       }
+    })();
+
+    // Simulateur Parcours CRM Klaviyo (Afficher / Masquer live)
+    (function () {
+      var CRM_ROLES = {
+        Frappeur: {
+          segments: ["U29QAj · Engagés 30j", "RHHaY3 · Chauds Conversion", "Tfixi3 · Niveau Élite D1", "SZ7qVt · 常熱 Engagés 90j"],
+          flows: [
+            ["01 · Welcome 3 Emails (J0 / J+2 / J+4)", "LIVE"],
+            ["06 · Checkout Abandonné (Branche Solo 14 €)", "LIVE"],
+            ["08 · Browse Abandonment Tarifs (H+2)", "LIVE"],
+            ["04 · Winback Inactifs J+21", "LIVE"]
+          ],
+          h1: "Approche 2 strikes : raccourcir le swing sur rapide haute",
+          p1: "Face à un lanceur qui attaque le haut de la zone, remonter légèrement les mains au départ réduit le retard de 18 ms et ouvre le champ opposé. 2 drills tee haute trajectoire.",
+          href: "lab.html#frappeur",
+          cta: "Ouvrir les drills Frappeur (0–2)"
+        },
+        Lanceur: {
+          segments: ["U29QAj · Engagés 30j", "RHHaY3 · Chauds Conversion", "SZ7qVt · 常熱 Engagés 90j", "WGJ3i7 · RFM Champions"],
+          flows: [
+            ["01 · Welcome 3 Emails (Focus Pitch Mix)", "LIVE"],
+            ["06 · Checkout Abandonné (Branche Solo 14 €)", "LIVE"],
+            ["08 · Browse Abandonment Tarifs (H+2)", "LIVE"],
+            ["04 · Winback Inactifs J+21", "LIVE"]
+          ],
+          h1: "Séquence bullpen : travailler le tunnel 1–1 → 1–2",
+          p1: "Associe un splitter bas sous la zone en 1–1 puis une rapide haute en 1–2 : le taux de retraits sur prises le plus élevé de ta division. 3 drills de 15 lancers.",
+          href: "lab.html#lanceur",
+          cta: "Voir la routine bullpen Lanceur"
+        },
+        Coach: {
+          segments: ["VLjtUQ · Coachs Décideurs Club", "RC9auk · VIP Clients Payants", "Rqj4hc · 常熱 VIP Acheteurs", "WGJ3i7 · RFM Champions"],
+          flows: [
+            ["01 · Welcome 3 Emails (Focus Fiches Dugout)", "LIVE"],
+            ["06 · Checkout Abandonné (Branche Club 49 €)", "LIVE"],
+            ["08 · Browse Abandonment Tarifs (Offre Club)", "LIVE"],
+            ["Campagne #02 · Offre Club Saison (−15 %)", "A/B 90/10"]
+          ],
+          h1: "Briefing receveur : exploiter le 2e passage du lineup",
+          p1: "Les frappeurs n°3 à n°5 chassent 2× plus au-dessus de la ceinture dès le 4e inning. Génère en 1 clic la fiche dugout Zones Chaudes Adverses avant dimanche.",
+          href: "lab.html#coach",
+          cta: "Générer ma fiche dugout Coach"
+        }
+      };
+      var activeRole = "Frappeur";
+      var radarCheck = document.getElementById("crm-radar-check");
+      function renderCrm() {
+        var r = CRM_ROLES[activeRole];
+        var hasRadar = radarCheck && radarCheck.checked;
+        document.getElementById("crm-segments").innerHTML = r.segments.map(function (s) {
+          return '<span class="crm-chip">' + s + "</span>";
+        }).join("");
+        document.getElementById("crm-flows").innerHTML = r.flows.map(function (f) {
+          return '<li><span>' + f[0] + '</span><span class="st-live">' + f[1] + "</span></li>";
+        }).join("");
+        document.getElementById("crm-liquid-tag").textContent =
+          "{% if person.role == '" + activeRole + "' %}  ·  {% if person.has_radar_sensor == " + (hasRadar ? "true" : "false") + " %}";
+        document.getElementById("crm-email-h1").textContent = r.h1;
+        document.getElementById("crm-email-p1").textContent = r.p1;
+        if (hasRadar) {
+          document.getElementById("crm-email-h2").textContent = "Tu as déjà ton capteur : passe à l'Audit Vidéo Biomécanique (29 €)";
+          document.getElementById("crm-email-p2").textContent = "Croise tes vitesses synchronisées avec une analyse vidéo image/image réalisée par nos analystes (plan 3 semaines livré sous 48 h).";
+        } else {
+          document.getElementById("crm-email-h2").textContent = "Capteur Radar Pocket Connecté (89 €) — Mesure ta vraie Exit Velocity";
+          document.getElementById("crm-email-p2").textContent = "Compact, calibré en 10 secondes derrière le filet, il envoie automatiquement tes vitesses dans ton tableau de bord ScoutBase.";
+        }
+        var cta = document.getElementById("crm-email-cta");
+        cta.href = r.href;
+        cta.innerHTML = "<span>" + r.cta + "</span><span>&rarr;</span>";
+      }
+      document.querySelectorAll(".crm-role-btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          document.querySelectorAll(".crm-role-btn").forEach(function (x) { x.classList.remove("active"); });
+          b.classList.add("active");
+          activeRole = b.dataset.crmRole;
+          renderCrm();
+        });
+      });
+      if (radarCheck) radarCheck.addEventListener("change", renderCrm);
+      renderCrm();
     })();
 
 
