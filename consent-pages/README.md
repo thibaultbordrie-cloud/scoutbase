@@ -23,3 +23,5 @@ Chemin UI : **Settings → Other → Consent pages** (la page de ta capture).
 ## Listes proposées sur la page de préférences
 - `UJvDFc` — ScoutBase - Inscrits (double opt-in vérifié ON)
 - `Yg4ahp` — Le Lab (newsletter)
+
+> Note : ces pages couvrent le canal **email** (liens `{% unsubscribe %}` / `{% manage_preferences %}`). SMS et WhatsApp utilisent leurs propres consentements (mot-clé d'opt-in + STOP), configurés dans Settings → Message texte / WhatsApp.

@@ -31,3 +31,17 @@ Domaine : enregistrer `scoutbase-demo.fr` (libre) ou utiliser `send.scoutbase.fr
 - Flows live : 01 Welcome, 04 Winback J+21, 06 Checkout abandonné, 08 Browse abandonment
 - Campagnes draft : #01 Le Lab, #02 Offre Club, #03 Cross-Sell VIP, #04 Lancement SCOUT20 (id `01M8PDGR1AZZ16SRENA8APE0Y4`, audience UJvDFc − W36JuB − S2dcd6)
 - Site : https://thibaultbordrie-cloud.github.io/scoutbase/ (centre de préférences auto-hébergé : `preferences.html`)
+
+## 7. Canaux — état au 30/11/2026 (vérifié API) et marche à suivre
+
+| Canal | État vérifié | Action |
+|---|---|---|
+| **E-mail** | 4 campagnes (toutes Draft), flows 01/04/06/08 live, double opt-in ON sur `UJvDFc`, 0 envoi | Domaine d'envoi dédié (section 3) avant le 1er envoi |
+| **SMS** | 0 campagne, liste `XZxpwu` passée en **double opt-in** (fait via API), 33 profils `NEVER_SUBSCRIBED` | ARCEP : consentement préalable, mention **STOP**, horaires 8h–20h en semaine, interdit dimanche/jours fériés, purge après 3 ans d'inactivité. Ne jamais importer de numéros sans opt-in |
+| **WhatsApp** | 0 campagne, aucun `whatsapp_bsuid`, aucune métrique | Settings → WhatsApp : connecter un numéro WhatsApp Business (Meta), définir le mot-clé d'opt-in et le message de bienvenue ; campagnes WhatsApp en draft d'abord |
+| **Notifications push** | 0 push token (vérifié API) | À activer uniquement avec une app mobile (SDK Klaviyo) |
+| **Chat web** | non connecté | Settings → Chat web |
+| **Comptes de réseaux sociaux** | non connectés | Settings → Comptes de réseaux sociaux : OAuth Instagram / Facebook / TikTok (réponses DM, social listening) |
+| **Attribution / Suivi / Données / Composer** | UTM gérés côté templates ; rien de bloquant | Settings → Attribution, Suivi, Données, Composer |
+
+Rappel : les pages de consentement hébergées (`consent-pages/`) couvrent l'**email**. SMS et WhatsApp ont leurs propres flux de consentement (mot-clé + STOP), gérés dans Settings → Message texte / WhatsApp.
