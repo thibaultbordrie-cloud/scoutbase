@@ -1,0 +1,332 @@
+/* ============================================================
+   ScoutBase × NPB — "常熱 #ScoutBassion" theme layer
+   Chargé APRÈS le CSS existant : surcharge cascade (thème).
+   Palette : navy "kachi-iro" #0A1B33 · gold Buffaloes #A27B0A
+   · black #000019 · cream #F7F3E9 · couture balle #C8102E
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+JP:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600;700&display=swap');
+
+:root {
+  --navy: #0A1B33;
+  --navy-deep: #050D1A;
+  --ink-npb: #000019;
+  --gold: #A27B0A;
+  --gold-hi: #E8C766;
+  --gold-soft: #F4E9C8;
+  --cream: #F7F3E9;
+  --paper: #FDFBF5;
+  --seam: #C8102E;
+  --font-npb-display: 'Anton', 'Noto Sans JP', 'Arial Black', sans-serif;
+  --font-npb-jp: 'Noto Sans JP', sans-serif;
+  --font-npb-mono: 'IBM Plex Mono', 'Space Mono', ui-monospace, Menlo, monospace;
+  --pinstripe: repeating-linear-gradient(90deg, rgba(255,255,255,0.055) 0 1px, transparent 1px 12px);
+  --pinstripe-navy: repeating-linear-gradient(90deg, rgba(10,27,51,0.06) 0 1px, transparent 1px 12px);
+}
+
+/* ---------- Base ---------- */
+body {
+  background: var(--cream) !important;
+  background-image: var(--pinstripe-navy) !important;
+  color: var(--navy) !important;
+  font-family: 'Inter', -apple-system, 'Noto Sans JP', sans-serif !important;
+}
+::selection { background: var(--gold); color: var(--navy-deep); }
+
+/* ---------- Topbar : navy "kachi-iro" + pinstripes ---------- */
+.topbar {
+  background: var(--navy) !important;
+  background-image: var(--pinstripe) !important;
+  border-bottom: 3px solid var(--gold) !important;
+}
+.topbar-inner { border: 0 !important; }
+.brand-name { color: var(--cream) !important; font-family: var(--font-npb-display) !important; letter-spacing: 0.02em !important; font-size: 19px !important; text-transform: uppercase; }
+.brand-sub { color: var(--gold-hi) !important; font-family: var(--font-npb-mono) !important; letter-spacing: 0.12em !important; }
+.brand-mark {
+  background: var(--gold) !important;
+  border: 2px solid var(--gold-hi) !important;
+  box-shadow: 3px 3px 0 rgba(0,0,25,0.55);
+}
+.brand-circle { background: var(--navy-deep) !important; color: var(--gold-hi) !important; border-radius: 4px !important; font-family: var(--font-npb-display) !important; }
+nav.links a { color: var(--cream) !important; opacity: 0.85; font-family: var(--font-npb-mono) !important; font-size: 12px !important; letter-spacing: 0.08em; text-transform: uppercase; }
+nav.links a:hover, nav.links a.active { color: var(--gold-hi) !important; opacity: 1; font-weight: 700; }
+.search-pill { background: rgba(255,255,255,0.08) !important; border: 1px solid rgba(232,199,102,0.4) !important; }
+.search-pill input { color: var(--cream) !important; }
+.search-pill .kbd { color: var(--gold-hi) !important; border-color: rgba(232,199,102,0.4) !important; }
+
+/* ---------- Ticker : tableau d'affichage (scoreboard) ---------- */
+.ticker { background: var(--ink-npb) !important; border-bottom: 2px solid var(--gold) !important; }
+.ticker-item { color: var(--gold-hi) !important; font-family: var(--font-npb-mono) !important; }
+.ticker-item b { color: var(--cream) !important; }
+.ticker-item .tag { background: var(--gold) !important; color: var(--ink-npb) !important; }
+.ticker-item .up { color: #4ADE80 !important; }
+.ticker-item .down { color: #F87171 !important; }
+
+/* ---------- Hero : panneau navy géant, titre Anton, 常熱 vertical ---------- */
+.hero {
+  position: relative;
+  background: var(--navy) !important;
+  background-image: var(--pinstripe) !important;
+  border: 2px solid var(--navy-deep);
+  border-top: 6px solid var(--gold);
+  box-shadow: 8px 8px 0 rgba(0,0,25,0.9);
+  color: var(--cream) !important;
+  margin-top: 28px;
+  overflow: hidden;
+}
+.hero::after { /* 常熱 vertical façon affiche NPB */
+  content: "常熱 #SCOUTBassion";
+  position: absolute;
+  top: 18px; right: 14px;
+  writing-mode: vertical-rl;
+  font-family: var(--font-npb-jp);
+  font-weight: 900;
+  font-size: clamp(28px, 5vw, 54px);
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--gold);
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.hero::before { /* couture de balle (seam) en arc */
+  content: "";
+  position: absolute;
+  left: -70px; bottom: -120px;
+  width: 340px; height: 340px;
+  border: 3px dashed var(--seam);
+  border-radius: 50%;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.hero-title {
+  font-family: var(--font-npb-display) !important;
+  text-transform: uppercase;
+  font-size: clamp(3rem, 9vw, 6.4rem) !important;
+  line-height: 0.94 !important;
+  letter-spacing: 0.005em !important;
+  color: var(--cream) !important;
+  text-shadow: 4px 4px 0 var(--gold);
+  margin-bottom: 18px !important;
+}
+.hero-title .jp {
+  font-family: var(--font-npb-jp) !important;
+  font-weight: 900;
+  color: var(--gold-hi) !important;
+  text-shadow: 4px 4px 0 var(--ink-npb);
+  -webkit-text-stroke: 0;
+}
+.hero-kicker {
+  display: inline-block;
+  font-family: var(--font-npb-mono) !important;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-npb) !important;
+  background: var(--gold-hi);
+  padding: 6px 12px;
+  margin-bottom: 16px;
+  box-shadow: 3px 3px 0 rgba(0,0,25,0.6);
+}
+.hero .lead { color: var(--cream) !important; font-size: 1.06rem !important; }
+.hero .body-copy, .hero-left p { color: rgba(247,243,233,0.82) !important; }
+.dotted { border-bottom: 2px dotted var(--gold-hi) !important; color: var(--gold-hi) !important; }
+.piv-note {
+  border: 1px solid rgba(232,199,102,0.5) !important;
+  border-left: 4px solid var(--gold) !important;
+  background: rgba(0,0,25,0.35) !important;
+  color: var(--cream) !important;
+}
+.piv-note b { color: var(--gold-hi) !important; }
+.step { border-color: rgba(232,199,102,0.25) !important; }
+.step-n {
+  font-family: var(--font-npb-display) !important;
+  background: var(--gold) !important;
+  color: var(--ink-npb) !important;
+  box-shadow: 2px 2px 0 rgba(0,0,25,0.6);
+}
+.step b { color: var(--cream) !important; }
+.step span { color: rgba(247,243,233,0.75) !important; }
+.pill-live {
+  background: var(--seam) !important;
+  color: #fff !important;
+  font-family: var(--font-npb-mono) !important;
+  letter-spacing: 0.14em;
+}
+.freshness span { color: rgba(247,243,233,0.7) !important; font-family: var(--font-npb-mono) !important; }
+
+/* ---------- Carte signup : ticket stub ---------- */
+.signup-card {
+  background: var(--paper) !important;
+  color: var(--navy) !important;
+  border: 2px solid var(--navy-deep) !important;
+  box-shadow: 6px 6px 0 var(--gold) !important;
+}
+.signup-kicker { color: var(--gold) !important; font-family: var(--font-npb-mono) !important; letter-spacing: 0.18em; }
+.signup-card h2 { font-family: var(--font-npb-display) !important; text-transform: uppercase; letter-spacing: 0.01em; }
+.btn-primary {
+  background: var(--gold) !important;
+  border: 2px solid var(--ink-npb) !important;
+  color: var(--ink-npb) !important;
+  font-family: var(--font-npb-display) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  box-shadow: 4px 4px 0 var(--ink-npb);
+}
+.btn-primary:hover { background: var(--gold-hi) !important; transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--ink-npb); }
+.kpi-val { font-family: var(--font-npb-display) !important; color: var(--gold-hi) !important; }
+.kpi-val.blue { color: var(--gold-hi) !important; }
+.kpi-label { color: rgba(247,243,233,0.65) !important; font-family: var(--font-npb-mono) !important; }
+.hero-side .kpi-grid > div { border-color: rgba(232,199,102,0.3) !important; }
+.signup-card label { color: var(--navy) !important; font-weight: 700; }
+.signup-card input[type="text"], .signup-card input[type="email"], .signup-card select {
+  border: 2px solid var(--navy) !important;
+  background: #fff !important;
+}
+.signup-card input:focus, .signup-card select:focus { outline: 3px solid var(--gold-hi) !important; }
+.consent span { color: var(--muted-dark, #475569) !important; }
+.form-note { color: var(--muted, #64748B) !important; }
+.status-box { font-family: var(--font-npb-mono) !important; }
+
+/* ---------- Sections ---------- */
+.section { border-bottom: 2px solid var(--navy) !important; }
+.kicker { color: var(--gold) !important; font-family: var(--font-npb-mono) !important; letter-spacing: 0.2em; }
+.sec-title, h1, h2 {
+  font-family: var(--font-npb-display) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.01em !important;
+  color: var(--navy) !important;
+}
+.ghost-num {
+  font-family: var(--font-npb-display) !important;
+  color: transparent !important;
+  -webkit-text-stroke: 2px var(--gold);
+  opacity: 0.9;
+}
+.viz-sub { color: var(--muted, #64748B) !important; font-family: var(--font-npb-mono) !important; }
+.player-tab {
+  border: 2px solid var(--navy) !important;
+  background: var(--paper) !important;
+  color: var(--navy) !important;
+  font-family: var(--font-npb-mono) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.player-tab.active { background: var(--navy) !important; color: var(--gold-hi) !important; }
+.hub-panel { border: 2px solid var(--navy-deep) !important; box-shadow: 6px 6px 0 rgba(10,27,51,0.15); background: var(--paper) !important; }
+.player-name { font-family: var(--font-npb-display) !important; text-transform: uppercase; color: var(--navy) !important; }
+.monogram { background: var(--navy) !important; color: var(--gold-hi) !important; border-radius: 4px !important; font-family: var(--font-npb-display) !important; box-shadow: 3px 3px 0 var(--gold); }
+.viz-col { border-color: var(--line, #E2E8F0) !important; background: #fff !important; }
+.viz-title { font-family: var(--font-npb-mono) !important; text-transform: uppercase; letter-spacing: 0.1em; color: var(--navy) !important; }
+.stat-num { font-family: var(--font-npb-display) !important; color: var(--navy) !important; }
+.stat-num.blue { color: var(--gold) !important; }
+.stat-lbl { font-family: var(--font-npb-mono) !important; color: var(--muted) !important; }
+.table-wrap { border: 2px solid var(--navy-deep) !important; }
+.data-table thead th { background: var(--navy) !important; color: var(--gold-hi) !important; font-family: var(--font-npb-mono) !important; border-bottom: 3px solid var(--gold) !important; }
+.data-table td { border-bottom: 1px solid var(--line) !important; color: var(--navy) !important; }
+.data-table .num.piv { color: var(--gold) !important; font-weight: 700; }
+.scroll-hint { color: var(--gold) !important; font-family: var(--font-npb-mono) !important; }
+
+/* ---------- Pricing : maillots (tiers) ---------- */
+#promo-banner {
+  background: var(--gold) !important;
+  border: 2px dashed var(--ink-npb) !important;
+  color: var(--ink-npb) !important;
+  font-family: var(--font-npb-mono) !important;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 rgba(0,0,25,0.85);
+}
+.tier { border: 2px solid var(--navy-deep) !important; background: var(--paper) !important; box-shadow: 6px 6px 0 rgba(10,27,51,0.12); }
+.tier.featured {
+  background: var(--navy) !important;
+  background-image: var(--pinstripe) !important;
+  border-color: var(--gold) !important;
+  box-shadow: 8px 8px 0 var(--gold) !important;
+  transform: translateY(-6px);
+}
+.tier.featured h3, .tier.featured .tier-price { color: var(--cream) !important; }
+.tier.featured .tier-kicker { color: var(--gold-hi) !important; }
+.tier.featured li { color: rgba(247,243,233,0.85) !important; border-color: rgba(232,199,102,0.25) !important; }
+.tier-kicker { color: var(--gold) !important; font-family: var(--font-npb-mono) !important; letter-spacing: 0.16em; }
+.tier h3 { font-family: var(--font-npb-display) !important; text-transform: uppercase; color: var(--navy) !important; }
+.tier-price { font-family: var(--font-npb-display) !important; color: var(--navy) !important; }
+.tier li { color: var(--muted-dark, #475569) !important; }
+.tier-btn {
+  background: var(--navy) !important;
+  color: var(--gold-hi) !important;
+  border: 2px solid var(--ink-npb) !important;
+  font-family: var(--font-npb-display) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: 3px 3px 0 var(--gold);
+}
+.tier-btn:hover { background: var(--gold) !important; color: var(--ink-npb) !important; }
+
+/* ---------- Boutons génériques (pages secondaires) ---------- */
+.btn {
+  background: var(--gold) !important;
+  border: 2px solid var(--ink-npb) !important;
+  color: var(--ink-npb) !important;
+  font-family: var(--font-npb-display) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  box-shadow: 4px 4px 0 var(--ink-npb);
+}
+.btn:hover { background: var(--gold-hi) !important; }
+.btn.ghost { background: var(--paper) !important; color: var(--navy) !important; }
+.btn.blue { background: var(--navy) !important; color: var(--gold-hi) !important; border-color: var(--ink-npb) !important; }
+.callout { border-color: var(--navy) !important; border-left: 4px solid var(--gold) !important; background: var(--gold-soft) !important; }
+.callout b { color: var(--gold) !important; }
+.card .tag { color: var(--gold) !important; font-family: var(--font-npb-mono) !important; }
+.card .price { font-family: var(--font-npb-display) !important; color: var(--navy) !important; }
+.cards { border: 2px solid var(--navy-deep) !important; }
+.card { border-color: var(--line) !important; }
+.page-head { border-bottom: 2px solid var(--navy) !important; }
+section.block { border-bottom: 1px solid var(--line) !important; }
+table.data th { background: var(--navy) !important; color: var(--gold-hi) !important; border-bottom: 2px solid var(--gold) !important; }
+table.data { border: 2px solid var(--navy-deep) !important; }
+.check li::before { content: "⚾"; color: var(--gold) !important; }
+
+/* ---------- Footer : noir #000019, liséré or ---------- */
+footer {
+  background: var(--ink-npb) !important;
+  color: rgba(247,243,233,0.75) !important;
+  border-top: 4px solid var(--gold) !important;
+  margin-top: 40px;
+}
+footer a { color: var(--gold-hi) !important; }
+.wrap > footer, main footer { padding-left: 24px; padding-right: 24px; }
+
+/* ---------- Titres de page avec glyphe JP ---------- */
+.page-head .kicker::before { content: "常熱 · "; }
+
+/* ---------- Pages à styles inline (preferences, confidentialite) ---------- */
+.wrap > section, main.wrap section {
+  background: var(--paper) !important;
+  border: 2px solid var(--navy-deep) !important;
+  border-radius: 0 !important;
+  box-shadow: 6px 6px 0 rgba(10,27,51,0.12);
+}
+.logo { color: var(--gold) !important; font-family: var(--font-npb-mono) !important; letter-spacing: 0.14em !important; }
+.back { color: var(--navy) !important; font-family: var(--font-npb-mono) !important; text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px !important; }
+.maj { color: var(--gold) !important; font-family: var(--font-npb-mono) !important; }
+button, .wrap button {
+  background: var(--gold) !important;
+  color: var(--ink-npb) !important;
+  border: 2px solid var(--ink-npb) !important;
+  border-radius: 0 !important;
+  font-family: var(--font-npb-display) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  box-shadow: 4px 4px 0 var(--ink-npb);
+}
+button:hover { background: var(--gold-hi) !important; filter: none !important; }
+input[type=email], input[type=text], select {
+  border: 2px solid var(--navy) !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  color: var(--navy) !important;
+}
+fieldset { border: 2px solid var(--navy) !important; border-radius: 0 !important; }
+legend { color: var(--gold) !important; font-family: var(--font-npb-mono) !important; text-transform: uppercase; }
