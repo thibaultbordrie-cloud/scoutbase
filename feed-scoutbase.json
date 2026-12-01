@@ -1,0 +1,31 @@
+{
+  "brand": "ScoutBase Analytics",
+  "edition": "Le Lab #01",
+  "updated_at": "2026-12-01",
+  "matches_indexed": 420,
+  "magic_number": 12,
+  "promo": {
+    "code": "SCOUT20",
+    "discount_pct": 20,
+    "solo_price_eur": "11,20 €",
+    "club_price_eur": "39,20 €",
+    "url": "https://thibaultbordrie-cloud.github.io/scoutbase/index.html?code=SCOUT20#tarifs"
+  },
+  "weekly_highlight": {
+    "title": "Tunneling 4-Seam haute / Splitter (compte 0-2)",
+    "contact_rate_pct": 41,
+    "baseline_pct": 69,
+    "obp_gain": "+0.045",
+    "decision_point_m": 7.2,
+    "url": "https://thibaultbordrie-cloud.github.io/scoutbase/lab.html#tunneling"
+  },
+  "leaderboard": [
+    {"rank": 1, "player": "Shohei Ohtani", "team": "LAD", "metric": "wRC+ 178 · WAR 9.2", "piv": 27204},
+    {"rank": 2, "player": "Pete Crow-Armstrong", "team": "CHC", "metric": "45 HR · WAR 8.7", "piv": 7940},
+    {"rank": 3, "player": "Yordan Alvarez", "team": "HOU", "metric": "wRC+ 182 · WAR 7.5", "piv": 7610}
+  ],
+  "featured_products": [
+    {"name": "Capteur Radar Pocket", "price_eur": 89, "tag": "Hardware Bluetooth", "url": "https://thibaultbordrie-cloud.github.io/scoutbase/shop.html#radar"},
+    {"name": "Audit Vidéo Biomécanique", "price_eur": 29, "tag": "Coaching 48h", "url": "https://thibaultbordrie-cloud.github.io/scoutbase/shop.html#audit"}
+  ]
+}
