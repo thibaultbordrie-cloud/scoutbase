@@ -24,6 +24,10 @@
 }
 
 /* ---------- Base ---------- */
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
 body {
   background: var(--cream) !important;
   background-image: var(--pinstripe-navy) !important;
