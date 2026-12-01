@@ -1317,37 +1317,71 @@
 
   <script>
     const KLAVIYO_COMPANY_ID = "WxnMta";
-    function applyScout20Promo() {
-      try { sessionStorage.setItem("scoutbase_promo", "SCOUT20"); } catch (e) {}
-      document.querySelectorAll(".tier-price").forEach(function (el) {
-        if (el.dataset.promoApplied) return;
-        var txt = (el.firstChild && el.firstChild.textContent) || "";
-        var m = txt.match(/^(\d+)\s*€/);
-        if (m && parseInt(m[1], 10) > 0) {
-          var orig = parseInt(m[1], 10);
-          var p = Math.round(orig * 0.8 * 100) / 100;
-          el.dataset.promoApplied = "1";
-          var smallHtml = el.querySelector("small") ? el.querySelector("small").outerHTML : "";
-          el.innerHTML = '<span class="price-old">' + orig + ' €</span>' + p.toFixed(2).replace(".", ",") + " €" + smallHtml;
+    function applyPromoCode(code) {
+      var norm = (code || "").toUpperCase();
+      if (norm !== "SCOUT20" && norm !== "CLUB15") return;
+      try { sessionStorage.setItem("scoutbase_promo", norm); } catch (e) {}
+      var tiers = document.querySelectorAll(".tier");
+      tiers.forEach(function (tierEl) {
+        var title = (tierEl.querySelector("h3") && tierEl.querySelector("h3").textContent) || "";
+        var priceEl = tierEl.querySelector(".tier-price");
+        if (!priceEl) return;
+        if (!priceEl.dataset.origPrice) {
+          var m = ((priceEl.firstChild && priceEl.firstChild.textContent) || "").match(/^(\d+)\s*€/);
+          if (m) priceEl.dataset.origPrice = m[1];
+        }
+        var orig = parseInt(priceEl.dataset.origPrice || "0", 10);
+        if (!orig) return;
+        var smallHtml = priceEl.querySelector("small") ? priceEl.querySelector("small").outerHTML : "";
+        if (norm === "SCOUT20") {
+          var p20 = Math.round(orig * 0.8 * 100) / 100;
+          priceEl.innerHTML = '<span class="price-old">' + orig + ' €</span>' + p20.toFixed(2).replace(".", ",") + " €" + smallHtml;
+        } else if (norm === "CLUB15") {
+          if (/Club/i.test(title)) {
+            var p15 = Math.round(orig * 0.85 * 100) / 100;
+            priceEl.innerHTML = '<span class="price-old">' + orig + ' €</span>' + p15.toFixed(2).replace(".", ",") + " €" + smallHtml;
+          } else {
+            priceEl.innerHTML = orig + " €" + smallHtml;
+          }
         }
       });
       var b = document.getElementById("promo-banner");
-      if (b) { b.style.display = "block"; }
+      if (b) {
+        b.textContent = norm === "CLUB15"
+          ? "OFFRE COACH CLUB15 APPLIQUÉE · −15 % SUR LA LICENCE CLUB (41,65 €/MOIS) · #SCOUTBASSION"
+          : "CODE SCOUT20 APPLIQUÉ · −20 % SUR SOLO PRO (11,20 €) & CLUB (39,20 €) · #SCOUTBASSION";
+        b.style.display = "block";
+      }
     }
+    var SELECTED_ITEM = null;
     (function () {
       var params = new URLSearchParams(window.location.search);
-      if ((params.get("code") || "").toUpperCase() === "SCOUT20") {
-        applyScout20Promo();
+      var urlCode = (params.get("code") || "").toUpperCase();
+      if (urlCode === "SCOUT20" || urlCode === "CLUB15") {
+        applyPromoCode(urlCode);
       } else {
         var promo = null;
         try { promo = sessionStorage.getItem("scoutbase_promo"); } catch (e) {}
-        if (promo === "SCOUT20") applyScout20Promo();
+        if (promo === "SCOUT20" || promo === "CLUB15") applyPromoCode(promo);
+      }
+      var itemSlug = params.get("item");
+      var itemPrice = params.get("price");
+      var itemName = params.get("name");
+      if (itemSlug && itemPrice) {
+        SELECTED_ITEM = { slug: itemSlug, name: itemName || itemSlug, price: Number(itemPrice) || 0 };
+        var formEl = document.getElementById("signup-form");
+        if (formEl) {
+          var badge = document.createElement("div");
+          badge.style.cssText = "margin-bottom:14px;padding:10px 12px;background:#0A1B33;color:#F7F3E9;border-left:4px solid #A27B0A;font-family:var(--font-npb-mono);font-size:11px;letter-spacing:0.06em;";
+          badge.innerHTML = '<span style="color:#E8C766;font-weight:700;">SÉLECTION BOUTIQUE :</span> ' + SELECTED_ITEM.name + " — <strong>" + SELECTED_ITEM.price + " €</strong>";
+          formEl.insertBefore(badge, formEl.firstChild);
+        }
       }
       var btn = document.getElementById("apply-scout20-btn");
       if (btn) {
         btn.addEventListener("click", function (ev) {
           ev.preventDefault();
-          applyScout20Promo();
+          applyPromoCode("SCOUT20");
           var t = document.getElementById("tarifs");
           if (t) t.scrollIntoView({ behavior: "smooth" });
         });
@@ -1824,15 +1858,34 @@
       try {
         const headers = { "Content-Type": "application/json", "revision": "2026-10-15" };
         const cid = encodeURIComponent(KLAVIYO_COMPANY_ID);
-        const [resS, resE] = await Promise.all([
+        const reqs = [
           fetch(`https://a.klaviyo.com/client/subscriptions/?company_id=${cid}`, {
             method: "POST", headers, body: JSON.stringify(subPayload)
           }),
           fetch(`https://a.klaviyo.com/client/events/?company_id=${cid}`, {
             method: "POST", headers, body: JSON.stringify(eventPayload)
           })
-        ]);
-        renderStatus(box, `Klaviyo LIVE — Consentement + double opt-in HTTP ${resS.status} · Signed Up HTTP ${resE.status} (${email})`, { subscription: subPayload, event: eventPayload });
+        ];
+        if (SELECTED_ITEM) {
+          const checkoutPayload = {
+            data: {
+              type: "event",
+              attributes: {
+                value: SELECTED_ITEM.price,
+                properties: { target_plan: SELECTED_ITEM.name, item_slug: SELECTED_ITEM.slug, currency: "EUR", role },
+                metric: { data: { type: "metric", attributes: { name: "Started Checkout" } } },
+                profile: { data: { type: "profile", attributes: { email, first_name: firstName } } }
+              }
+            }
+          };
+          reqs.push(fetch(`https://a.klaviyo.com/client/events/?company_id=${cid}`, {
+            method: "POST", headers, body: JSON.stringify(checkoutPayload)
+          }));
+        }
+        const results = await Promise.all(reqs);
+        const resS = results[0], resE = results[1], resC = results[2];
+        const checkoutMsg = resC ? ` · Started Checkout (${SELECTED_ITEM.name}) HTTP ${resC.status}` : "";
+        renderStatus(box, `Klaviyo LIVE — Consentement + double opt-in HTTP ${resS.status} · Signed Up HTTP ${resE.status}${checkoutMsg} (${email})`, { subscription: subPayload, event: eventPayload, selected_item: SELECTED_ITEM });
       } catch (err) {
         const dnsBlocked = /Failed to fetch|NetworkError|load failed/i.test(err.message || "");
         renderStatus(
